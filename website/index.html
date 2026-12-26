@@ -5,9 +5,9 @@
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IngUn Media | โปรแกรมเล่นเพลงและวิดีโอสำหรับ Windows, Mac และ Android</title>
-<meta name="description" content="IngUn Media โปรแกรมเล่นเพลงและวิดีโอ พร้อมอีควอไลเซอร์แบบละเอียด สำหรับ Windows, Mac และ Android กำลังพัฒนา">
+<meta name="description" content="IngUn Media โปรแกรมเล่นเพลงและวิดีโอ พร้อมอีควอไลเซอร์แบบละเอียด สำหรับ Windows, Mac และ Android กำลังเตรียมเปิดให้ดาวน์โหลด">
 <meta property="og:title" content="IngUn Media">
-<meta property="og:description" content="โปรแกรมเล่นเพลงและวิดีโอ พร้อมอีควอไลเซอร์แบบละเอียด กำลังพัฒนา">
+<meta property="og:description" content="โปรแกรมเล่นเพลงและวิดีโอ พร้อมอีควอไลเซอร์แบบละเอียด สำหรับ Windows, Mac และ Android">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ingun-media.vercel.app/">
 <meta property="og:image" content="https://ingun-media.vercel.app/img/og.png">
@@ -27,7 +27,6 @@
 <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></symbol>
 <symbol id="i-eq" viewBox="0 0 24 24"><path d="M6 4v8M6 16v4M12 4v3M12 11v9M18 4v10M18 18v2"/><circle cx="6" cy="14" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="18" cy="16" r="2"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 7h11M4 12h11M4 17h7M17 13v7l4-3.500z"/></symbol>
-<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 6v12M16 6v12" stroke-width="3.500"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M18 6v12l-9-6zM6 6v12"/></symbol>
@@ -45,7 +44,7 @@
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.500-4.500M12 15l4.500-4.500M5 20h14"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol>
 <symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10.500h1.500a2.500 2.500 0 0 1 0 5H17M9 3v2.500M13 3v2.500"/></symbol>
-<symbol id="i-feather" viewBox="0 0 24 24"><path d="M4 20 15 9M8 16h6.500l4-4a5 5 0 0 0-7-7l-5.500 5.500V18M11.500 12.500H18"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z"/><path d="M4 20 20 4"/></symbol>
 <symbol id="i-tap" viewBox="0 0 24 24"><path d="M9 12V5.500a1.500 1.500 0 0 1 3 0V11l5.500 1.200a2 2 0 0 1 1.500 2.300l-.7 3.500a3 3 0 0 1-3 2.500h-3a4 4 0 0 1-3-1.500L5.500 14a1.500 1.500 0 0 1 2.300-1.900z"/></symbol>
 <symbol id="i-pair" viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="10" rx="2"/><path d="M6 19h5"/><rect x="17" y="9" width="5" height="10" rx="1.500"/></symbol>
 <!-- The film frame used in every mock-up: sunrise over a sea of mist. Drawn for this site. -->
@@ -65,12 +64,12 @@
   <h1 data-i="h1">ฟังเพลงและดูวิดีโอ ในแอพเดียว</h1>
   <p class="lead" data-i="sub">IngUn Media คือโปรแกรมเล่นสื่อสำหรับ Windows, Mac และ Android ออกแบบให้เบา ใช้ง่าย และปรับเสียงได้ละเอียดด้วยอีควอไลเซอร์</p>
   <div class="dl"><span id="herodl" style="display:contents"></span><a class="btn alt" href="#eq"><svg class="i" aria-hidden="true"><use href="#i-eq"/></svg><span data-i="try">ลองปรับเสียง</span></a></div>
-  <div class="stage" aria-hidden="true"><div class="win" id="hw"></div><div class="phone" id="hp"></div></div>
-  <p class="cap" data-i="cap">ภาพจำลองแบบหน้าจอ หน้าตาจริงอาจเปลี่ยนไปก่อนเปิดตัว ลองสลับโทนมืดและสว่างที่มุมขวาบน</p>
+  <div class="stage" aria-hidden="true"><div class="win"><img class="lt" src="img/app/film-light.webp" width="1280" height="800" alt=""><img class="dk" src="img/app/film-dark.webp" width="1280" height="800" alt=""></div><div class="phone" id="hp"></div></div>
+  <p class="cap" data-i="cap">หน้าจอจริงของแอพบนคอมพิวเตอร์ ส่วนภาพมือถือเป็นภาพจำลอง ลองสลับโทนมืดและสว่างที่มุมขวาบน</p>
 </div></section>
 
 <section class="band tour" id="tour"><div class="in">
-  <h2 data-i="m1">ดูแบบหน้าจอที่กำลังสร้าง</h2>
+  <h2 data-i="m1">ดูว่า IngUn Media ทำอะไรได้บ้าง</h2>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div class="track" id="track" role="tabpanel">
     <div class="slide"><div class="rig">
@@ -89,7 +88,7 @@
   </div>
   <div class="pick"><button type="button" id="prev"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><div class="tabs" id="devs"></div><button type="button" id="next"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div>
   <div class="about"><div><h3 id="tt"></h3><p id="tp"></p></div><dl id="tk"></dl></div>
-  <p class="cap" data-i="m2">ภาพจำลองแบบหน้าจอบนภาพจำลองของแต่ละอุปกรณ์ ชื่อเพลงและวิดีโอเป็นตัวอย่าง</p>
+  <p class="cap" id="note"></p>
 </div></section>
 
 <section class="band tint" id="eq"><div class="in">
@@ -101,12 +100,12 @@
     <div class="faders" id="faders"></div>
     <div class="presets" id="presets" role="group"></div>
   </div>
-  <p class="cap" data-i="e4">นี่คือตัวอย่างที่ทำงานบนหน้าเว็บ มี 10 ย่านเสียง ย่านละ ±12 dB ส่วนอีควอไลเซอร์ในแอพกำลังพัฒนา</p>
+  <p class="cap" data-i="e4">ตัวอย่างนี้ทำงานบนหน้าเว็บด้วย 10 ย่าน ในแอพเลือกได้ทั้ง 10 แถบ 31 แถบ หรือวางจุดเองได้สูงสุด 20 จุด ปรับได้ ±15 dB และมีค่าสำเร็จรูป 22 แบบ</p>
 </div></section>
 
 <section class="band" id="formats"><div class="in">
-  <h2 data-i="f0">ไฟล์แบบไหนก็อยากให้เปิดได้</h2>
-  <p class="narrow" data-i="f0b">นี่คือชนิดไฟล์ที่เราตั้งเป้าให้รองรับ รายการสุดท้ายจะประกาศหลังทดสอบครบทุกระบบ</p>
+  <h2 data-i="f0">เปิดได้ทั้งไฟล์ที่ใช้ทุกวันและไฟล์เก่าเก็บ</h2>
+  <p class="narrow" data-i="f0b">ชนิดไฟล์ที่เราลองเล่นแล้วบนเครื่องทดสอบ Linux ด้วยตัวเล่นรุ่นเดียวกับที่ใช้ในแอพ กำลังทดสอบซ้ำบน Windows, Mac และ Android</p>
   <div class="fmt">
     <div class="card"><h3><svg class="i k-movie" aria-hidden="true"><use href="#i-movie"/></svg><span data-i="f4">วิดีโอ</span></h3><ul class="exts" id="xv"></ul></div>
     <div class="card"><h3><svg class="i k-music" aria-hidden="true"><use href="#i-music"/></svg><span data-i="f5">เสียง</span></h3><ul class="exts" id="xa"></ul></div>
@@ -114,18 +113,18 @@
 </div></section>
 
 <section class="band tint" id="look"><div class="in two">
-  <div><h2 data-i="l1">อ่านสบาย⁠ตา ทั้งกลางวันและกลางคืน</h2><p data-i="l2">แอพออกแบบให้มีทั้งโทนมืดและสว่าง และมีเมนูหลายภาษา ลองปรับขนาดตัวอักษรของรายการเพลงดูได้ตรงนี้</p></div>
+  <div><h2 data-i="l1">อ่านสบาย⁠ตา ทั้งกลางวันและกลางคืน</h2><p data-i="l2">มีทั้งโทนมืดและสว่าง พร้อมเมนู 12 ภาษารวมถึงภาษาไทย ลองปรับขนาดตัวอักษรของรายการเพลงดูได้ตรงนี้</p></div>
   <div class="tool"><div class="set"><label for="fs"><span data-i="l3">ขนาดตัวอักษร</span><input type="range" id="fs" min="14" max="26" value="17"></label><label class="chk" for="fw"><input type="checkbox" id="fw"><span data-i="l4">ตัวหนา</span></label></div><div class="view" id="view"></div></div>
 </div></section>
 
 <section class="band" id="aim"><div class="in two top">
-  <div><h2 data-i="v0">สิ่งที่เรายึดไว้ตอนสร้าง</h2><p data-i="v0b">IngUn Media เป็นโปรแกรมที่ 4 ของ IngUn ต่อจาก IngUn Explorer, IngUn Browser และ IngUn Compress</p></div>
-  <ul class="facts"><li><svg class="i" aria-hidden="true"><use href="#i-feather"/></svg><div><h3 data-i="v1">เบา</h3><p data-i="v1b">เปิดไว ใช้ทรัพยากรเครื่องน้อย และไม่ใส่สิ่งที่ไม่เกี่ยวกับการเล่นเพลงและวิดีโอ</p></div></li><li><svg class="i" aria-hidden="true"><use href="#i-tap"/></svg><div><h3 data-i="v2">ใช้ง่าย</h3><p data-i="v2b">ปุ่มที่ใช้บ่อยอยู่บนหน้าจอเสมอ ส่วนการปรับแบบละเอียดเปิดดูเมื่อต้องการ</p></div></li><li><svg class="i" aria-hidden="true"><use href="#i-pair"/></svg><div><h3 data-i="v3">คุ้นมือทุกเครื่อง</h3><p data-i="v3b">หน้าตาและวิธีใช้ไปทางเดียวกันบน Windows, Mac และ Android และเข้าชุดกับโปรแกรมอื่นของ IngUn</p></div></li></ul>
+  <div><h2 data-i="v0">ครบเรื่องเล่นสื่อ ในแอพที่ใช้ง่าย</h2><p data-i="v0b">IngUn Media เป็นโปรแกรมที่ 4 ของ IngUn ต่อจาก IngUn Explorer, IngUn Browser และ IngUn Compress</p></div>
+  <ul class="facts"><li><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><div><h3 data-i="v1">เล่นต่อจากที่ค้างไว้</h3><p data-i="v1b">มีคลังเพลง เพลย์ลิสต์ และคิว ตั้งเวลาหยุดเล่นได้ และเปิดลิงก์สตรีมได้</p></div></li><li><svg class="i" aria-hidden="true"><use href="#i-tap"/></svg><div><h3 data-i="v2">คุมการเล่นได้ละเอียด</h3><p data-i="v2b">ปรับความเร็ว วนซ้ำเฉพาะช่วง A-B บันทึกภาพจากวิดีโอ และใช้คำบรรยาย SRT, ASS, VTT และอื่นๆ</p></div></li><li><svg class="i" aria-hidden="true"><use href="#i-pair"/></svg><div><h3 data-i="v3">เข้ากับเครื่องที่คุณใช้</h3><p data-i="v3b">คอมพิวเตอร์ใช้ปุ่มสื่อบนแป้นพิมพ์และลากไฟล์มาวางได้ ส่วน Android เล่นต่อเมื่อปิดจอ คุมจากหน้าจอล็อก และย่อเป็นหน้าต่างลอยได้</p></div></li><li><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><div><h3 data-i="v4">ไม่เก็บข้อมูลการใช้งาน</h3><p data-i="v4b">แอพไม่เก็บและไม่ส่งข้อมูลว่าคุณเปิดหรือฟังอะไร</p></div></li></ul>
 </div></section>
 
 <section class="band" id="features" hidden><div class="in"><h2 data-i="f1">ความสามารถในรุ่นนี้</h2><table><thead><tr><th data-i="f2">ความสามารถ</th><th>Windows</th><th>Mac</th><th>Android</th></tr></thead><tbody id="feat"></tbody></table></div></section>
 
-<section class="band tint" id="download"><div class="in"><h2 data-i="d1">ดาวน์โหลด IngUn Media</h2><p class="meta" id="soon" data-i="d2">แอพกำลังพัฒนา ลิงก์ดาวน์โหลดของแต่ละระบบจะขึ้นตรงนี้เมื่อรุ่นแรกพร้อม</p>
+<section class="band tint" id="download"><div class="in"><h2 data-i="d1">ดาวน์โหลด IngUn Media</h2><p class="meta" id="soon" data-i="d2">ตัวติดตั้งของทั้งสามระบบกำลังสร้างและทดสอบ ลิงก์ดาวน์โหลดจะขึ้นตรงนี้เมื่อรุ่นแรกพร้อม</p>
   <div class="get">
     <div class="card"><h3>Windows</h3><p class="meta" id="mw"></p><div class="dl" id="dw"></div></div>
     <div class="card"><h3>Mac</h3><p class="meta" id="mm"></p><div class="dl" id="dm"></div></div>
