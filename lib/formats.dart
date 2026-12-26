@@ -11,7 +11,7 @@ const audioExt = {
   'w64', 'wav', 'weba', 'wma', 'wv', 'xa',
 };
 const listExt = {'m3u', 'm3u8', 'pls'};
-const subExt = {'srt', 'ass', 'ssa', 'vtt', 'sub', 'smi'};
+const subExt = {'srt', 'ass', 'ssa', 'vtt', 'sub', 'smi', 'sup', 'idx'};
 
 final mediaExt = {...videoExt, ...audioExt};
 

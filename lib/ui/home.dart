@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../engine.dart';
+import '../formats.dart';
 import '../i18n.dart';
 import '../native.dart';
 import '../state.dart';
@@ -94,8 +95,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         unawaited(engine.openOutside(p));
       }),
       Native.fullscreenNow.stream.listen((on) => unawaited(home.setFull(on))),
-      engine.errors.stream.listen((e) {
-        if (!e.startsWith('Failed')) return;
+      engine.errors.stream.listen((_) {
         // In a longer queue the next one plays on.
         if (engine.queue.length == 1) unawaited(engine.clear());
         if (mounted) say(context, tr('cannotOpen'));
@@ -104,7 +104,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     unawaited(app.scan());
   }
 
-  static bool _isSub(String p) => RegExp(r'\.(srt|ass|ssa|vtt|sub|smi)$', caseSensitive: false).hasMatch(p);
+  static bool _isSub(String p) => subExt.contains(extOf(p));
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {

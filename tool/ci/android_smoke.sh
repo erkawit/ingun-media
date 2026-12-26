@@ -50,12 +50,19 @@ shot 8-film 7; alive
 adb shell settings put system user_rotation 1; adb shell settings put system accelerometer_rotation 0; shot 8-film-wide 4
 adb shell settings put system user_rotation 0; sleep 2
 adb shell cmd uimode night yes; shot 9-dark 3; tap 'แท็บที่ 3'; shot 9-dark-equalizer
+# Songs from the web. 10.0.2.2 is the computer that the emulator runs on.
+python3 tool/ci/web.py serve test/samples/*.mp3 2> /dev/null & W=$!
+adb shell am start -W -a android.intent.action.VIEW -d https://10.0.2.2:8443/pretender.mp3 -t audio/mpeg -n $P/.MainActivity; shot 9-web-refused 6
+adb shell am start -W -a android.intent.action.VIEW -d https://storage.googleapis.com/exoplayer-test-media-0/play.mp3 -t audio/mpeg -n $P/.MainActivity; shot 9-web 10
+kill $W
 # Every file of the phone, one after the other, as the list on the first page plays them.
 adb root; sleep 3; adb wait-for-device
 adb shell am force-stop $P
 adb shell am start -W -a android.intent.action.VIEW -t audio/x-mpegurl -d file:///data/data/$P/files/x.m3u -n $P/.MainActivity || true
 sleep 4; alive
 adb shell "grep -c x.m3u /data/data/$P/files/media.json" | grep -q '^0' || fail "Another app may point at private files"
+adb shell cat /data/data/$P/files/media.json > "$RUNNER_TEMP/media.json"
+python3 tool/ci/web.py check "$RUNNER_TEMP/media.json" || fail https
 adb logcat -d > shots/full-log.txt
 ! grep -E "FATAL EXCEPTION|EXCEPTION CAUGHT|Unhandled Exception" shots/full-log.txt
 adb shell dumpsys meminfo $P | grep -E "TOTAL PSS" || true

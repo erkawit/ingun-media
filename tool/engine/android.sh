@@ -7,6 +7,9 @@ mkdir -p "$1"; cd "$1"; R=$PWD
 . "$HERE/sources.sh"
 ffmpeg; dav1d; freetype; fribidi; harfbuzz; libass; mpv; helper; mbedtls
 git -C mpv diff --quiet && git -C mpv apply "$HERE/mpv_java_vm.patch"
+# A phone's list of authorities may hold one that mbedTLS cannot read; the others count all the same.
+sed -i 's/\(mbedtls_x509_crt_parse_file(&tls_ctx->ca_cert, shr->ca_file)) \)!= 0/\1< 0/' FFmpeg/libavformat/tls_mbedtls.c
+grep -q 'ca_file)) < 0' FFmpeg/libavformat/tls_mbedtls.c
 # TLS runs on several threads at once.
 (cd mbedtls && ./scripts/config.py set MBEDTLS_THREADING_C && ./scripts/config.py set MBEDTLS_THREADING_PTHREAD)
 

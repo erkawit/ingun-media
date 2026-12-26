@@ -24,6 +24,11 @@ rootProject.allprojects {
 
 apply plugin: 'com.android.library'
 
+// IngUn Media: its own build of the engine, which tool/engine/android.sh makes.
+// Without it, media_kit's ready one is fetched: it plays the same files, but
+// has fewer sound filters.
+ext.ownEngine = fileTree(dir: "$projectDir/engine", include: "engine-*.jar").files
+
 android {
     // Conditional for compatibility with AGP <4.2.
     if (project.android.hasProperty("namespace")) {
@@ -42,12 +47,11 @@ android {
     }
 
     dependencies {
-        implementation fileTree(dir: "$buildDir/output", include: "*.jar")
+        implementation ownEngine ? files(ownEngine) : fileTree(dir: "$buildDir/output", include: "full-*.jar")
     }
 }
 
-// IngUn Media: the "full" build, which knows every file type, instead of the
-// default one. Each file is checked before it is used.
+// The "full" build, which knows every file type, instead of the default one. Each file is checked before it is used.
 def release = 'https://github.com/media-kit/libmpv-android-video-build/releases/download/v1.1.6'
 def engine = [
     'full-arm64-v8a.jar'  : 'c18ca907e113f604bcf259e084daa4f6d603fae190f2ac2107b550556b9ac8a4',
@@ -56,7 +60,7 @@ def engine = [
 ]
 def sha = { File f -> MessageDigest.getInstance('SHA-256').digest(Files.readAllBytes(f.toPath())).encodeHex().toString() }
 file("$buildDir/output").mkdirs()
-engine.each { name, sum ->
+if (!ownEngine) engine.each { name, sum ->
     def f = file("$buildDir/output/$name")
     if (f.exists() && sha(f) == sum) return
     new URI("$release/$name").toURL().withInputStream { i -> f.withOutputStream { o -> o << i } }

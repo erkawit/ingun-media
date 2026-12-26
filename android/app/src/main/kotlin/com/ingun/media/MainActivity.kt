@@ -15,6 +15,7 @@ import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.provider.Settings
+import android.util.Base64
 import android.util.Rational
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -22,6 +23,7 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.io.IOException
+import java.security.KeyStore
 import kotlin.concurrent.thread
 
 /** The Android half of lib/native.dart. */
@@ -118,6 +120,7 @@ class MainActivity : FlutterActivity() {
                     String(out, 0, n)
                 }
             }
+            "authorities" -> work(result) { authorities() }
             "nameOf" -> work(result) { nameOf(Uri.parse(text("path"))) }
             "pip" -> result.success(small(call.argument<Int>("width") ?: 16, call.argument<Int>("height") ?: 9))
             "hasMedia" -> result.success(hasMedia())
@@ -155,6 +158,25 @@ class MainActivity : FlutterActivity() {
             }
             runOnUiThread { r.fold({ result.success(it) }, { result.error("failed", it.message, null) }) }
         }
+    }
+
+    /** The certificates this phone came with, in one file, as the engine reads them. */
+    private fun authorities(): String {
+        val store = KeyStore.getInstance("AndroidCAStore").apply { load(null) }
+        val file = File(noBackupFilesDir, "authorities.pem")
+        val fresh = File(noBackupFilesDir, "authorities.new")
+        fresh.bufferedWriter().use { out ->
+            for (name in store.aliases()) {
+                // Ones the person added serve to look inside connections, and apps leave them out.
+                if (!name.startsWith("system:")) continue
+                val der = store.getCertificate(name)?.encoded ?: continue
+                out.write("-----BEGIN CERTIFICATE-----\n")
+                out.write(Base64.encodeToString(der, Base64.DEFAULT))
+                out.write("-----END CERTIFICATE-----\n")
+            }
+        }
+        if (!fresh.renameTo(file)) throw IOException("rename")
+        return file.path
     }
 
     private fun start(i: Intent): Boolean = try {

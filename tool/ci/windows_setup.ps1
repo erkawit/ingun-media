@@ -12,7 +12,9 @@ function Same($where) {
   }
   $true
 }
-function Setup($name, $light, $wait = 14) {
+function Setup($name, $light) {
+  $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'IngUn Media.lnk'
+  Remove-Item $lnk -ErrorAction SilentlyContinue
   Set-ItemProperty $theme AppsUseLightTheme $light
   $setup = Start-Process dist\IngUn-Media-Setup.exe -PassThru
   $t = [Diagnostics.Stopwatch]::StartNew()
@@ -25,9 +27,12 @@ function Setup($name, $light, $wait = 14) {
   Start-Sleep 1; Shot "$name-1-welcome"
   [Ui]::Press(0, 13)
   Start-Sleep -Milliseconds 1200; Shot "$name-2-installing"
-  Start-Sleep $wait; Shot "$name-3-done"
+  # The machine draws the screens without a graphics card, which slows the rest down.
+  $t.Restart()
+  while (-not (Test-Path $lnk) -and $t.Elapsed.TotalSeconds -lt 120) { Start-Sleep 1 }
+  "Copied after {0:N0} s" -f $t.Elapsed.TotalSeconds
+  Start-Sleep 10; Shot "$name-3-done"
   if (-not (Test-Path $app)) { Fail 'Nothing was installed' }
-  $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'IngUn Media.lnk'
   if (-not (Test-Path $lnk)) { Fail 'No shortcut on the desktop' }
   [Ui]::Press(0, 13); Start-Sleep 7
   $p = Get-Process IngUnMedia -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $app }
@@ -46,7 +51,7 @@ foreach ($f in $app, (Join-Path (Split-Path $app) 'data\app.so')) { [IO.File]::A
 if (Same) { Fail 'The changed copy looks the same' }
 $running = Start-Process $app -PassThru; Start-Sleep 8
 if ($running.HasExited) { Fail 'The changed copy did not start' }
-Setup 'setup-over-same' 1 30
+Setup 'setup-over-same' 1
 if (-not $running.HasExited) { Fail 'The changed copy is still open' }
 
 # Offered for music and videos, and gone again after uninstalling.

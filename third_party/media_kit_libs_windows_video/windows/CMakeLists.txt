@@ -36,7 +36,7 @@ function(unpack archive sum to)
   endif()
 endfunction()
 
-unpack("${CMAKE_CURRENT_SOURCE_DIR}/libmpv.7z" "8732b8b0ec52c078d4238c667eef69c346365f7a8f5b187f0280c8ae149293c4" "${LIBMPV_SRC}")
+unpack("${CMAKE_CURRENT_SOURCE_DIR}/libmpv.7z" "ffbbe0f9b79493a7e1e3bd27833df5d5a8b260cba6dab8c6be882b811a436549" "${LIBMPV_SRC}")
 # media_kit_video looks for the headers without their folder.
 file(GLOB MPV_HEADERS "${LIBMPV_SRC}/include/mpv/*.h")
 file(COPY ${MPV_HEADERS} DESTINATION "${LIBMPV_SRC}/include")

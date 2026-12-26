@@ -46,7 +46,10 @@ class Engine extends ChangeNotifier {
       s.playing.listen((_) => _changed()),
       s.completed.listen((_) => _changed()),
       s.tracks.listen((_) => unawaited(_look())),
-      s.track.listen((_) => _changed()),
+      s.track.listen((_) {
+        _changed();
+        unawaited(_drawnSubtitles());
+      }),
       s.duration.listen(_onLength),
       s.audioParams.listen((a) {
         final rate = (a.sampleRate ?? 48000).toDouble(), channels = a.channelCount ?? 2;
@@ -56,7 +59,7 @@ class Engine extends ChangeNotifier {
         applySound();
       }),
       s.position.listen(_onPosition),
-      s.error.listen((e) => errors.add(e)),
+      s.error.listen((e) => unawaited(_onError(e))),
       Native.buttons.listen(_onButton),
     ]);
     ready = _start();
@@ -85,6 +88,10 @@ class Engine extends ChangeNotifier {
     await set('gapless-audio', 'weak');
     await set('sub-auto', 'fuzzy');
     await set('audio-client-name', 'IngUn Media');
+    // Addresses with https must prove who they are. The engine has no list of authorities of its own for Android.
+    final authorities = await Native.authorities();
+    if (authorities != null) await set('tls-ca-file', authorities);
+    if (!Platform.isLinux) await set('tls-verify', 'yes');
     // The engine is built with different filters on each system.
     for (final f in const ['equalizer', 'lowshelf', 'highshelf', 'lowpass', 'highpass', 'bass', 'treble', 'dynaudnorm', 'acompressor', 'crossfeed', 'pan']) {
       await set('af', '@probe:$f');
@@ -125,7 +132,7 @@ class Engine extends ChangeNotifier {
   /// Opens files, folders and lists that came from outside. One file alone
   /// brings the others of its folder along, as people expect of a player.
   Future<void> openOutside(List<String> from) async {
-    var paths = await compute(expand, from);
+    var paths = await compute(expand, (from, app.folders));
     var at = 0;
     if (paths.length == 1 && from.length == 1 && !isUrl(from.single) && mediaExt.contains(extOf(from.single))) {
       final one = from.single, audio = isAudioName(one);
@@ -152,7 +159,7 @@ class Engine extends ChangeNotifier {
   }
 
   Future<void> add(List<String> from, {bool next = false}) async {
-    final paths = await compute(expand, from);
+    final paths = await compute(expand, (from, app.folders));
     if (!hasMedia) return open(paths);
     var to = index + 1;
     for (final x in paths) {
@@ -177,7 +184,18 @@ class Engine extends ChangeNotifier {
     _changed();
   }
 
-  Future<void> toggle() => player.playOrPause();
+  Future<void> toggle() async {
+    // After the last of the queue could not be opened, the engine has nothing to go on with.
+    if (hasMedia && !playing && await get('idle-active') == 'yes') return player.jump(index).then((_) => player.play());
+    await player.playOrPause();
+  }
+
+  Future<void> _onError(String e) async {
+    if (!RegExp('^(Failed|No protocol handler)').hasMatch(e)) return;
+    errors.add(e);
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    if (await get('idle-active') == 'yes' && playing) await player.pause();
+  }
 
   Future<void> next() async {
     if (index + 1 < queue.length) {
@@ -258,6 +276,7 @@ class Engine extends ChangeNotifier {
     final path = current, turn = ++_looking;
     if (path != _looked) _looked = null;
     if (path == null) return;
+    await _drawnSubtitles();
     final n = int.tryParse(await get('track-list/count')) ?? 0;
     var film = false, pictured = false;
     for (var i = 0; i < n; i++) {
@@ -470,6 +489,12 @@ class Engine extends ChangeNotifier {
     audioDelay = v;
     unawaited(set('audio-delay', v.toStringAsFixed(2)));
     notifyListeners();
+  }
+
+  /// Words are written by the app. Subtitles that are pictures, as on discs, can only be drawn by the engine.
+  Future<void> _drawnSubtitles() async {
+    final codec = await get('current-tracks/sub/codec');
+    await set('sub-visibility', const {'hdmv_pgs_subtitle', 'dvd_subtitle', 'dvb_subtitle', 'xsub', 'arib_caption'}.contains(codec) ? 'yes' : 'no');
   }
 
   void setSubtitleDelay(double v) {

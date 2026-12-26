@@ -21,7 +21,17 @@ MPV_XCFRAMEWORKS_SHA256SUM=20c5add312f4cdb2a9cbf589fcf4495973575db3d90a140747c33
 Frameworks/*.xcframework: .cache/xcframeworks/libmpv-xcframeworks-macos-universal.tar.gz
 	mkdir -p Frameworks
 	rm -rf Frameworks/*.xcframework
-	tar -xvf .cache/xcframeworks/libmpv-xcframeworks-macos-universal.tar.gz --strip-components 1 -C Frameworks
+	# IngUn Media: a newer FFmpeg with more sound filters (tool/engine/mac.sh) takes the place of the one inside.
+	if [ -f engine/Avfilter ]; then \
+		tar -xf .cache/xcframeworks/libmpv-xcframeworks-macos-universal.tar.gz --strip-components 1 -C Frameworks \
+			--exclude '*Dav1d.xcframework*' --exclude '*Xml2.xcframework*' --exclude '*Mbed*.xcframework*' && \
+		for f in Avcodec Avfilter Avformat Avutil Swresample Swscale; do \
+			cp engine/$$f Frameworks/$$f.xcframework/macos-arm64_x86_64/$$f.framework/Versions/A/$$f || exit 1; \
+		done; \
+	else \
+		echo "engine/ is empty, so FFmpeg stays the older one"; \
+		tar -xf .cache/xcframeworks/libmpv-xcframeworks-macos-universal.tar.gz --strip-components 1 -C Frameworks; \
+	fi
 	touch Frameworks/*.xcframework
 
 Frameworks/.symlinks: Frameworks/*.xcframework

@@ -40,8 +40,10 @@ List<MediaFile> scanFolders(List<String> folders) {
 }
 
 /// Turns what was opened or dropped into things to play: folders give their
-/// files, and saved lists their entries.
-List<String> expand(List<String> paths) {
+/// files, and saved lists their entries. [shares] are the folders the person
+/// has added, among them maybe some on other computers.
+List<String> expand((List<String> paths, List<String> shares) from) {
+  final (paths, shares) = from;
   final out = <String>[];
   for (final x in paths.where(mayOpen)) {
     if (isUrl(x)) {
@@ -53,7 +55,7 @@ List<String> expand(List<String> paths) {
     if (FileSystemEntity.isDirectorySync(path)) {
       out.addAll([for (final f in scanFolders([path])) f.path]..sort(natural));
     } else if (listExt.contains(extOf(path)) && File(path).existsSync()) {
-      final l = readList(_text(File(path)), p.dirname(path));
+      final l = readList(_text(File(path)), p.dirname(path), shares);
       // An .m3u8 can also be one stream cut in pieces, which the engine puts together.
       l == null ? out.add(path) : out.addAll(l);
     } else {
@@ -88,8 +90,11 @@ String _text(File f) {
   }
 }
 
+/// The computer in \\computer\share, or null for a place on this one.
+String? _computer(String s) => RegExp(r'^[\\/]{2}([^\\/]+)').firstMatch(s)?[1]?.toLowerCase();
+
 /// Entries of an M3U or PLS list, or null for a stream (HLS).
-List<String>? readList(String text, String base) {
+List<String>? readList(String text, String base, [List<String> shares = const []]) {
   if (text.contains('#EXT-X-')) return null;
   String? full(String s) {
     if (!mayOpen(s)) return null;
@@ -97,11 +102,19 @@ List<String>? readList(String text, String base) {
     return isUrl(s) || p.isAbsolute(s) ? s : p.normalize(p.join(base, Platform.isWindows ? s : s.replaceAll(r'\', '/')));
   }
 
+  // On Windows, reaching for \\computer\share tells that computer the person's
+  // name and a hash of the password, so a list cannot name new ones.
+  final known = {for (final x in [base, ...shares]) ?_computer(x)};
+  String? safe(String s) => switch (full(s)) {
+        final f? when _computer(f) == null || known.contains(_computer(f)) => f,
+        _ => null,
+      };
+
   final lines = text.replaceFirst('\uFEFF', '').split(RegExp(r'\r?\n')).map((l) => l.trim());
   if (lines.any((l) => l.toLowerCase() == '[playlist]')) {
-    return [for (final l in lines) if (RegExp(r'^File\d+=(.+)$', caseSensitive: false).firstMatch(l) case final m?) ?full(m[1]!)];
+    return [for (final l in lines) if (RegExp(r'^File\d+=(.+)$', caseSensitive: false).firstMatch(l) case final m?) ?safe(m[1]!)];
   }
-  return [for (final l in lines) if (l.isNotEmpty && !l.startsWith('#')) ?full(l)];
+  return [for (final l in lines) if (l.isNotEmpty && !l.startsWith('#')) ?safe(l)];
 }
 
 String writeList(List<(String, String, int)> items) => [

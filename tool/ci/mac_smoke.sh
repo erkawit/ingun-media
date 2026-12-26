@@ -55,4 +55,9 @@ python3 tool/ci/played.py "$INGUN_DATA/media.json" "$S" || fail "Some files did 
 head -c 50000 /dev/zero > "$RUNNER_TEMP/broken.mp4"
 "$APP/Contents/MacOS/IngUn Media" "$RUNNER_TEMP/broken.mp4" > shots/log.txt 2>&1 & P=$!
 sleep 9; shot 7-broken; kill -0 $P || fail "A broken file closed the app"
-kill $P
+# Songs from the web.
+python3 tool/ci/web.py serve "$SONG" 2> /dev/null & W=$!
+printf '#EXTM3U\nhttps://localhost:8443/pretender.mp3\nhttps://storage.googleapis.com/exoplayer-test-media-0/play.mp3\n' > "$RUNNER_TEMP/web.m3u8"
+open -a "$APP" "$RUNNER_TEMP/web.m3u8" || true; sleep 12; shot 8-web
+keys 'keystroke "q" using command down' 4; kill $W
+python3 tool/ci/web.py check "$INGUN_DATA/media.json" || fail "https"

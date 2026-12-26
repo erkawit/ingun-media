@@ -64,5 +64,13 @@ Start-Sleep 8; Shot '6-broken'
 if ($p.HasExited) { Fail 'A broken file closed the app' }
 Start-Process $exe "`"$film`""; Start-Sleep 5; Shot '6-dark-film'
 Front $p; Keys '^e' 2; Shot '6-dark-equalizer'
-Stop-Process $p
+# Songs from the web.
+$web = Start-Process python 'tool\ci\web.py', 'serve', "`"$song`"" -PassThru -WindowStyle Hidden
+Start-Sleep 3
+[IO.File]::WriteAllText("$env:RUNNER_TEMP\web.m3u8", "#EXTM3U`nhttps://localhost:8443/pretender.mp3`nhttps://storage.googleapis.com/exoplayer-test-media-0/play.mp3`n")
+Start-Process $exe "`"$env:RUNNER_TEMP\web.m3u8`""; Start-Sleep 12; Shot '7-web'
+$p.CloseMainWindow() | Out-Null; Start-Sleep 4
+$web | Stop-Process
+python tool/ci/web.py check "$env:INGUN_DATA\media.json"
+if ($LASTEXITCODE) { Fail 'https' }
 Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize AppsUseLightTheme 1
