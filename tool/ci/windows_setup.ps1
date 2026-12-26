@@ -2,6 +2,8 @@
 $ErrorActionPreference = 'Stop'
 . $PSScriptRoot\ui.ps1
 New-Item -ItemType Directory -Force shots | Out-Null
+# Nothing in the way until windows_update.ps1.
+$env:INGUN_UPDATES = 'off'
 $app = "$env:LOCALAPPDATA\Programs\IngUn Media\IngUnMedia.exe"
 $theme = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
 function Fail($why) { Shot 'setup-error'; Get-ChildItem $env:TEMP -Recurse -Filter '*.txt' -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }; throw $why }
