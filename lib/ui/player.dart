@@ -440,7 +440,9 @@ class Transport extends StatelessWidget {
                     const VolumeControl(),
                     const TracksButton(),
                     const MoreButton(),
-                    if (!over)
+                    if (!over && !queueFits(context))
+                      Tool(Icons.queue_music, tr('queue'), () => showQueueSheet(context))
+                    else if (!over)
                       Tool(Icons.queue_music, tr('queue'), () {
                         app.showQueue = !app.showQueue;
                         app.touch();
@@ -568,6 +570,12 @@ class MoreButton extends StatelessWidget {
     return MenuAnchor(
       style: const MenuStyle(maximumSize: WidgetStatePropertyAll(Size(360, 560))),
       menuChildren: [
+        // Without the sidebar this is the way to them.
+        if (has && MediaQuery.sizeOf(context).width < sidebarFrom) ...[
+          item(Icons.folder_open, 'openFiles', () => unawaited(openFiles())),
+          item(Icons.link, 'openUrl', () => unawaited(openLink(context))),
+          const Divider(),
+        ],
         SubmenuButton(
           leadingIcon: const Icon(Icons.speed, size: 20),
           menuChildren: [

@@ -108,6 +108,35 @@ class FileRow extends StatelessWidget {
   }
 }
 
+/// Asks for a name, then shows the new, empty playlist.
+Future<void> newList(BuildContext context) async {
+  final n = await askListName(context);
+  if (n == null) return;
+  final l = SavedList(n, []);
+  app.lists.add(l);
+  app.touch();
+  home.go(Place.list, l);
+}
+
+class _ListsButton extends StatelessWidget {
+  const _ListsButton();
+  @override
+  Widget build(BuildContext context) => MenuAnchor(
+        style: const MenuStyle(maximumSize: WidgetStatePropertyAll(Size(300, 420))),
+        menuChildren: [
+          for (final l in app.lists)
+            MenuItemButton(
+              leadingIcon: const Icon(Icons.queue_music, size: 20),
+              onPressed: () => home.go(Place.list, l),
+              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 200), child: Text(l.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            ),
+          if (app.lists.isNotEmpty) const Divider(),
+          MenuItemButton(leadingIcon: const Icon(Icons.add, size: 20), onPressed: () => unawaited(newList(context)), child: Text(tr('newList'))),
+        ],
+        builder: (_, menu, _) => Tool(Icons.queue_music, tr('lists'), () => menu.isOpen ? menu.close() : menu.open()),
+      );
+}
+
 class LibraryView extends StatefulWidget {
   const LibraryView({super.key});
   @override
@@ -215,6 +244,8 @@ class _LibraryViewState extends State<LibraryView> {
                 const Padding(padding: EdgeInsets.all(14), child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)))
               else
                 Tool(Icons.refresh, tr('rescan'), () => unawaited(app.scan())),
+              // Without the sidebar this is the way to them.
+              if (MediaQuery.sizeOf(context).width < sidebarFrom) const _ListsButton(),
               if (paths.isNotEmpty) Tool(Icons.play_circle_outline, tr('playAll'), () => unawaited(engine.open(paths))),
             ]),
           ])),

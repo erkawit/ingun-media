@@ -200,7 +200,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           final size = MediaQuery.sizeOf(context);
           final film = engine.isVideo == true && engine.hasMedia;
           final bare = home.full || Native.small.value || size.height < 260 || (film && Platform.isAndroid && size.height < 480 && size.width > size.height && home.place == Place.player);
-          final wide = size.width >= 820;
+          final wide = size.width >= sidebarFrom;
           final body = bare
               ? ColoredBox(color: film ? Colors.black : Theme.of(context).colorScheme.surface, child: film ? const Stage(bare: true) : _fullMusic())
               : (wide ? _wide(context, size) : _narrow(context));
@@ -263,7 +263,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           child: Row(children: [
             if (app.sidebar || home.place != Place.player) const SizedBox(width: 216, child: Sidebar()) else const _Rail(),
             Expanded(child: Padding(padding: const EdgeInsets.only(top: 8, right: 8), child: _place(context))),
-            if (app.showQueue && size.width >= 1040 && home.place != Place.settings)
+            if (app.showQueue && queueFits(context))
               const SizedBox(width: 300, child: Padding(padding: EdgeInsets.only(top: 8, right: 8), child: Sheet(child: QueueView()))),
           ]),
         ),
@@ -287,6 +287,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         destinations: [for (final (p, icon, on, key) in _places) NavigationDestination(key: ValueKey(p), icon: Icon(icon), selectedIcon: Icon(on), label: tr(key))],
       );
 }
+
+/// Windows at least this wide have the sidebar.
+const sidebarFrom = 820.0;
+
+/// Whether the queue has room at the right. Where it has none, it opens over the page.
+bool queueFits(BuildContext context) => MediaQuery.sizeOf(context).width >= 1040 && home.place != Place.settings;
 
 const _places = [
   (Place.player, Icons.play_circle_outline, Icons.play_circle, 'nowPlaying'),
@@ -406,14 +412,7 @@ class Sidebar extends StatelessWidget {
           row(Icons.link, tr('openUrl'), false, () => unawaited(openLink(context))),
           head(
               tr('lists'),
-              Tool(Icons.add, tr('newList'), () async {
-                final n = await askListName(context);
-                if (n == null) return;
-                final l = SavedList(n, []);
-                app.lists.add(l);
-                app.touch();
-                home.go(Place.list, l);
-              }, size: 18)),
+              Tool(Icons.add, tr('newList'), () => unawaited(newList(context)), size: 18)),
           for (final l in app.lists) row(Icons.queue_music, l.name, home.place == Place.list && home.list == l, () => home.go(Place.list, l)),
         ]),
       ),
