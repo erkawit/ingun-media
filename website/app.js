@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id), root = document.documentElement, R = window.RELEASE;
 if (!R.published) for (const p of [R.windows, R.mac, R.android]) p.url = "";
 const EN = {
-  skip:"Skip to content", n0:"Tour", n1:"Try the EQ", n2:"File types", n3:"Download",
+  skip:"Skip to content", n0:"Tour", n1:"Try the EQ", n2:"File types", n3:"Download", n4:"Guide",
   h1:"Music and video, in one app",
   sub:"IngUn Media is a media player for Windows, Mac and Android, designed to be light, easy to use, and precise about sound with a detailed equalizer.",
   try:"Try the equalizer", cap:"The real app on a computer; the phone is a mock-up. Switch dark and light at the top right",
@@ -17,7 +17,7 @@ const EN = {
   v3:"At home on your device", v3b:"On a computer, use the keyboard’s media keys and drag files in. On Android, keep playing with the screen off, control it from the lock screen, and shrink it to a floating window.",
   v4:"No usage data collected", v4b:"The app does not record or send what you open or listen to.",
   f1:"What this version does", f2:"Feature", d1:"Download IngUn Media", d2:"The installers for all three systems are being built and tested. Download links will appear here when the first version is ready.", v7:"SHA-256 values for this version",
-  dn:"One coffee buys this project a little more time...", db:"Donate with Buy Me a Coffee", src:"Source code on GitHub", top:"Back to top"
+  dn:"One coffee buys this project a little more time...", db:"Donate with Buy Me a Coffee", man:"User guide", src:"Source code on GitHub", top:"Back to top"
 };
 const nodes = [...document.querySelectorAll("[data-i]")], TH = {};
 nodes.forEach(n => TH[n.dataset.i] = n.textContent);
