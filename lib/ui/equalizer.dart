@@ -454,7 +454,7 @@ class _BandSliderState extends State<BandSlider> {
             SizedBox(
                 height: 18,
                 child: FittedBox(
-                    fit: BoxFit.scaleDown, child: Text(db(v), style: small.copyWith(color: v == 0 ? null : cs.primary, fontWeight: v == 0 ? null : FontWeight.w600)))),
+                    fit: BoxFit.scaleDown, child: Text(widget.compact ? db(v).replaceFirst('.0', '') : db(v), style: small.copyWith(color: v == 0 ? null : cs.primary, fontWeight: v == 0 ? null : FontWeight.w600)))),
             Expanded(
               child: LayoutBuilder(builder: (context, box) {
                 double at(double y) => maxGain - (y - 10) / (box.maxHeight - 20) * 2 * maxGain;
