@@ -127,14 +127,14 @@ en: { t: "Films and subtitles", s: "Add subtitles, adjust the picture, keep a sc
 
 { id: "library", g: "daily", mood: "happy",
 th: { t: "คลังสื่อ", s: "เพิ่มโฟลเดอร์ครั้งเดียว แล้วหาเจอทุกเพลง", b: `
-<figure class="pic" data-p="windows mac" data-shot="library" data-alt="คลังสื่อเรียงตามโฟลเดอร์ เพลงและวิดีโออยู่ที่เดียวกัน"></figure>
+<figure class="pic" data-shot="library" data-alt="คลังสื่อเรียงตามโฟลเดอร์ เพลงและวิดีโออยู่ที่เดียวกัน"></figure>
 <h2>ให้แอพรู้จักไฟล์ของคุณ</h2><p data-p="windows">ครั้งแรกแอพจะเพิ่มโฟลเดอร์ Music และ Videos ให้เอง</p><p data-p="mac">ครั้งแรกแอพจะเพิ่มโฟลเดอร์ Music และ Movies ให้เอง ถ้า macOS ถาม ให้อนุญาตเพื่อให้แอพอ่านไฟล์ได้</p><p data-p="android">แตะ {{คลังสื่อ}} แล้วแตะ {{อนุญาต}} เพลงและวิดีโอในเครื่องจะขึ้นมาเอง</p><p>เก็บไว้ที่อื่นด้วยก็กดปุ่ม {{เพิ่มโฟลเดอร์}} ข้างช่องค้นหา แอพรวมโฟลเดอร์ย่อยให้ด้วย</p>
 <h2>หาให้เจอ</h2><ul><li>พิมพ์ชื่อเพลง ชื่อศิลปิน หรือชื่อโฟลเดอร์ในช่อง {{ค้นหา}} พิมพ์หลายคำได้ ไม่ต้องเรียงลำดับ</li><li>เลือก {{เพลง}} หรือ {{วิดีโอ}} เพื่อดูเฉพาะชนิดนั้น</li><li>กดปุ่ม {{เรียงลำดับ}} เพื่อเรียงตามชื่อ ตามโฟลเดอร์ หรือใหม่ล่าสุดก่อน</li></ul>
 <h2>เล่นทั้งชุด</h2><p>กด {{เล่นทั้งหมด}} เพื่อเล่นทุกอย่างที่เห็นอยู่ ค้นหาชื่อศิลปินก่อนแล้วค่อยกด ก็จะได้ฟังเฉพาะคนนั้น ถ้าเรียงตามโฟลเดอร์ จะมีปุ่มเล่นท้ายชื่อโฟลเดอร์ด้วย</p>
 <h2>เพิ่งเพิ่มไฟล์ใหม่</h2><p>แอพตรวจหาไฟล์ใหม่ทุกครั้งที่เปิด ถ้าเพิ่มไฟล์ตอนแอพเปิดอยู่ ให้กด {{ค้นหาไฟล์ใหม่}}</p>
 <div class="tip"><b>ไฟล์ของคุณอยู่ที่เดิม</b>คลังสื่อแค่จำว่าไฟล์อยู่ไหน ไม่ได้ย้ายหรือคัดลอก เอาโฟลเดอร์ออกจากคลังก็ไม่ลบไฟล์จริง</div>` },
 en: { t: "Library", s: "Add a folder once, then find every song", b: `
-<figure class="pic" data-p="windows mac" data-shot="library" data-alt="The library by folder, music and videos together (in Thai)"></figure>
+<figure class="pic" data-shot="library" data-alt="The library by folder, music and videos together (in Thai)"></figure>
 <h2>Show the app your files</h2><p data-p="windows">At the first start the app adds your Music and Videos folders by itself.</p><p data-p="mac">At the first start the app adds your Music and Movies folders by itself. If macOS asks, allow it so the app can read them.</p><p data-p="android">Tap {{Library}}, then {{Allow}}. The music and videos on the device appear by themselves.</p><p>Files elsewhere? Press {{Add folder}} beside the search box. Folders inside it are included.</p>
 <h2>Find things</h2><ul><li>Type a title, an artist or a folder in {{Search}}. Several words work, in any order.</li><li>Choose {{Music}} or {{Videos}} to see only those.</li><li>Press {{Sort}} to order by name, by folder, or newest first.</li></ul>
 <h2>Play a whole set</h2><p>{{Play all}} plays everything on the list. Search for an artist first, and you hear only them. When sorted by folder, each folder has its own play button.</p>

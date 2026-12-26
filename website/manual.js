@@ -44,10 +44,10 @@ const plain = s => { const d = new DOMParser().parseFromString(inline(s), "text/
 /* A picture by name: the desktop or the phone one, in the light and dark look where there are both. */
 const DESK = [1280, 800], PHONE = [720, 1600], two = (n, size) => [[`${n}-light.webp`, `${n}-dark.webp`], size];
 const SHOTS = {
-  music: { desk: two("app/music", DESK), android: [["manual/a-music.webp"], PHONE] },
-  film: { desk: two("app/film", DESK), android: [["manual/a-film.webp"], PHONE] },
-  eq: { desk: two("app/eq", DESK), android: two("manual/a-eq", PHONE) },
-  library: { desk: two("app/library", DESK) },
+  music: { desk: two("app/music", DESK), android: two("app/phone-music", PHONE) },
+  film: { desk: two("app/film", DESK), android: two("app/phone-film", PHONE) },
+  eq: { desk: two("app/eq", DESK), android: two("app/phone-eq", PHONE) },
+  library: { desk: two("app/library", DESK), android: two("app/phone-library", PHONE) },
   eq31: { desk: [["manual/eq31.webp"], DESK] },
   setup: { desk: [["manual/setup.webp"], [960, 580]] }
 };
