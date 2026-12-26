@@ -5,7 +5,7 @@ APP="/Applications/IngUn Media.app"
 export INGUN_DATA="$RUNNER_TEMP/data"
 S="$HOME/Samples"
 mkdir -p shots "$INGUN_DATA"; cp -R test/samples "$S"
-printf '{"folders":["%s"],"language":"th"}' "$S" > "$INGUN_DATA/media.json"
+printf '{"folders":["%s"],"language":"th","sound":{"on":true,"ten":[5,4,3,1,-1,-1,0,2,3,4],"bass":3,"treble":2,"width":1.2,"night":true,"level":true,"crossfeed":true}}' "$S" > "$INGUN_DATA/media.json"
 shot() { screencapture -x "shots/$1.png"; }
 fail() {
   shot error; cat shots/log.txt || true; sleep 10
@@ -51,6 +51,7 @@ keys 'keystroke "q" using command down' 5
 ! kill -0 $P 2>/dev/null || fail "The app did not close"
 python3 tool/ci/played.py "$INGUN_DATA/media.json" "$S" || fail "Some files did not play"
 ! grep -E "Unhandled Exception|EXCEPTION CAUGHT|Fatal" shots/log.txt
+grep 'Sound filters: .*bass treble dynaudnorm acompressor crossfeed pan' shots/log.txt || fail "The engine lacks sound filters"
 # A file that is not what its name says.
 head -c 50000 /dev/zero > "$RUNNER_TEMP/broken.mp4"
 "$APP/Contents/MacOS/IngUn Media" "$RUNNER_TEMP/broken.mp4" > shots/log.txt 2>&1 & P=$!

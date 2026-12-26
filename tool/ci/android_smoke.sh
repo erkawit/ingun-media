@@ -64,6 +64,7 @@ adb shell "grep -c x.m3u /data/data/$P/files/media.json" | grep -q '^0' || fail 
 adb shell cat /data/data/$P/files/media.json > "$RUNNER_TEMP/media.json"
 python3 tool/ci/web.py check "$RUNNER_TEMP/media.json" || fail https
 adb logcat -d > shots/full-log.txt
+grep 'Sound filters: .*bass treble dynaudnorm acompressor crossfeed pan' shots/full-log.txt || fail "The engine lacks sound filters"
 ! grep -E "FATAL EXCEPTION|EXCEPTION CAUGHT|Unhandled Exception" shots/full-log.txt
 adb shell dumpsys meminfo $P | grep -E "TOTAL PSS" || true
 echo "Used the app on Android $(adb shell getprop ro.build.version.release)"

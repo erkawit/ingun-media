@@ -99,6 +99,7 @@ class Engine extends ChangeNotifier {
       await set('af', '');
     }
     _probed = true;
+    debugPrint('Sound filters: ${_filters.join(' ')}');
     applySound();
     notifyListeners();
   }
