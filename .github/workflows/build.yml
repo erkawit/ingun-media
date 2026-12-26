@@ -3,7 +3,7 @@ name: Build
 # Pushing to ci/windows, ci/android or ci/macos builds for that system alone.
 on:
   push:
-    branches: [main, 'ci/**']
+    branches: [main, 'ci/**', '!ci/engine*']
     paths-ignore: ['website/**', '**.md']
   release:
     types: [published]
