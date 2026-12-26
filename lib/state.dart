@@ -69,8 +69,8 @@ class AppState extends ChangeNotifier {
 
   static Future<void> load() async {
     final dir = Platform.environment['INGUN_DATA'] ?? (await getApplicationSupportDirectory()).path;
-    app = AppState(dir);
     for (final name in ['media.json', 'media.json.old']) {
+      app = AppState(dir); // Without what a broken file had left in it.
       try {
         app._read(jsonDecode(await File(p.join(dir, name)).readAsString()) as Map<String, dynamic>);
         return;
@@ -78,7 +78,7 @@ class AppState extends ChangeNotifier {
         // Missing, or cut off by a power loss: the copy before it is next.
       }
     }
-    app._firstFolders();
+    app = AppState(dir).._firstFolders();
   }
 
   void _firstFolders() {

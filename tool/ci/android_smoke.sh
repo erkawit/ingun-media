@@ -57,9 +57,10 @@ lit = sum(max(p) > 90 for p in i.getdata())
 print("Lit parts of the film:", lit, "of", 40 * 60)
 raise SystemExit(lit < 300)
 W
-adb shell settings put system user_rotation 1; adb shell settings put system accelerometer_rotation 0; shot 8-film-wide 4
-adb shell settings put system user_rotation 0; sleep 2
-adb shell cmd uimode night yes; shot 9-dark 3; tap 'แท็บที่ 3'; shot 9-dark-equalizer
+adb shell settings put system user_rotation 1; adb shell settings put system accelerometer_rotation 0; shot 8-film-wide 15
+adb shell settings put system user_rotation 0; sleep 4
+adb shell cmd uimode night yes; shot 9-dark 10; tap 'แท็บที่ 3'; shot 9-dark-equalizer; tap 'แท็บที่ 2'; shot 9-dark-library
+adb shell am start -W -a android.intent.action.VIEW -t audio/mpeg -d content://media/external/audio/media/$SONG --grant-read-uri-permission -n $P/.MainActivity; shot 9-dark-song 7
 # Songs from the web. 10.0.2.2 is the computer that the emulator runs on.
 python3 tool/ci/web.py serve test/samples/*.mp3 2> /dev/null & W=$!
 adb shell am start -W -a android.intent.action.VIEW -d https://10.0.2.2:8443/pretender.mp3 -t audio/mpeg -n $P/.MainActivity; shot 9-web-refused 6
