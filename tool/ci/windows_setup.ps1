@@ -2,6 +2,8 @@
 $ErrorActionPreference = 'Stop'
 . $PSScriptRoot\ui.ps1
 New-Item -ItemType Directory -Force shots | Out-Null
+# Nothing in the way until windows_update.ps1.
+$env:INGUN_UPDATES = 'off'
 $app = "$env:LOCALAPPDATA\Programs\IngUn Media\IngUnMedia.exe"
 $theme = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
 function Fail($why) { Shot 'setup-error'; Get-ChildItem $env:TEMP -Recurse -Filter '*.txt' -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }; throw $why }
@@ -53,6 +55,8 @@ $running = Start-Process $app -PassThru; Start-Sleep 8
 if ($running.HasExited) { Fail 'The changed copy did not start' }
 Setup 'setup-over-same' 1
 if (-not $running.HasExited) { Fail 'The changed copy is still open' }
+
+& $PSScriptRoot\windows_update.ps1
 
 # Offered for music and videos, and gone again after uninstalling.
 $app = "$env:LOCALAPPDATA\Programs\IngUn Media\IngUnMedia.exe"
