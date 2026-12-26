@@ -43,7 +43,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   HANDLE first = setup ? nullptr : ::CreateMutexW(nullptr, FALSE, L"Local\\IngUnMediaOpen");
   if (first && ::GetLastError() == ERROR_ALREADY_EXISTS) {
     for (int i = 0; i < 100; i++) {
-      if (HandToOpenWindow(files)) return EXIT_SUCCESS;
+      // Nothing was started yet, so there is nothing to put away. The engine's
+      // library can wait for itself for long when it leaves unused.
+      if (HandToOpenWindow(files)) ::TerminateProcess(::GetCurrentProcess(), EXIT_SUCCESS);
       ::Sleep(100);
     }
   }

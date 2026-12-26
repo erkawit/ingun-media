@@ -18,7 +18,11 @@ $song = (Get-ChildItem $samples -Filter '*.mp3').FullName
 # Started again with a file, it plays that in the window already open.
 $again = Start-Process $exe "`"$film`"" -PassThru
 Start-Sleep 7; Shot '2-film'
-if (-not $again.HasExited) { Fail 'A second window opened' }
+Get-Process IngUnMedia | Format-Table Id, StartTime, CPU, MainWindowHandle, MainWindowTitle, @{ n = 'Threads'; e = { $_.Threads.Count } } | Out-String
+if (-not $again.HasExited) {
+  $again.Threads | Format-Table Id, ThreadState, WaitReason | Out-String
+  Fail 'A second window opened'
+}
 $title = (Get-Process -Id $p.Id).MainWindowTitle
 "Window title: $title"
 if ($title -eq 'IngUn Media' -or -not $title) { Fail 'The film did not open' }
