@@ -381,8 +381,8 @@ class Engine extends ChangeNotifier {
               _loose = true;
             }
           }
-        } else if (_full || want.join(',') != _now.join(',') || _loose) {
-          await set('af', want.join(','));
+        } else if (_full || filterList(want) != filterList(_now) || _loose) {
+          await set('af', filterList(want));
           _loose = _full = false;
         }
         _now = want;

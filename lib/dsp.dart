@@ -245,11 +245,29 @@ class Step {
   String get shape => '$label:$filter:$fixed:${values.keys.join(',')}';
 
   @override
-  String toString() {
-    final o = [if (fixed.isNotEmpty) fixed, for (final e in values.entries) '${e.key}=${e.value}'].join(':');
-    // "format" belongs to the player itself, the others to FFmpeg.
-    return filter == 'format' ? '@$label:format=$o' : '@$label:lavfi=[$filter${o.isEmpty ? '' : '=$o'}]';
+  String toString() => '$filter=${[if (fixed.isNotEmpty) fixed, for (final e in values.entries) '${e.key}=${e.value}'].join(':')}';
+}
+
+/// The engine's filter list for [steps]. The ones that change while the sound
+/// plays need a graph each, because a command goes to a whole graph.
+///
+/// This engine forgets the number of channels in what one graph hands to the
+/// next, and stops the sound. A change of format in between writes it anew, so
+/// the graphs take turns with single and double precision. Both also keep loud
+/// sound whole between two filters, which whole numbers would not.
+String filterList(List<Step> steps) {
+  final out = <String>[];
+  void graph(String label, String filters) {
+    final f = out.length % 4 == 0 ? 'floatp' : 'doublep';
+    out.addAll(['@f$label:format=format=$f', '@$label:lavfi=[$filters]']);
   }
+
+  for (final s in steps.where((s) => s.values.isNotEmpty)) {
+    graph(s.label, '$s');
+  }
+  final rest = steps.where((s) => s.values.isEmpty);
+  if (rest.isNotEmpty) graph('rest', rest.join(','));
+  return out.join(',');
 }
 
 String _n(double v) => (v.abs() < 0.00005 ? 0.0 : v).toStringAsFixed(4).replaceFirst(RegExp(r'\.?0+$'), '');
@@ -282,8 +300,7 @@ List<Step> chain(Sound s, {required bool Function(String) has, double rate = 480
       out.add(Step('pan', 'pan', {}, 'stereo|c0=${_n(same * l)}*c0${t(cross * l)}*c1|c1=${_n(cross * r)}*c0${t(same * r)}*c1'));
     }
   }
-  // Whole numbers would clip between two filters.
-  return out.isEmpty ? out : [const Step('fmt', 'format', {}, 'format=floatp'), ...out];
+  return out;
 }
 
 /// Reads the text files that Equalizer APO, AutoEq and Peace write:

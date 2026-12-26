@@ -45,13 +45,27 @@ void main() {
     s.ten = [...s.ten]..[3] = 4.5;
     final b = chain(s, has: all);
     expect([for (final x in a) x.shape], [for (final x in b) x.shape]);
-    expect('${b[4]}', '@b3:lavfi=[equalizer=t=q:f=250:w=1.41:g=4.5]');
-    expect(b.length, 11);
+    expect('${b[3]}', 'equalizer=t=q:f=250:w=1.41:g=4.5');
+    expect(b.length, 10);
+  });
+
+  test('the format changes before every graph', () {
+    final s = Sound()
+      ..on = true
+      ..bass = 3
+      ..mono = true;
+    final l = filterList(chain(s, has: all));
+    final formats = RegExp('format=format=([a-z]+)').allMatches(l).map((m) => m[1]).toList();
+    expect(formats.length, '@'.allMatches(l).length / 2);
+    for (var i = 1; i < formats.length; i++) {
+      expect(formats[i], isNot(formats[i - 1]));
+    }
+    expect(filterList(const []), '');
   });
 
   test('bands above what the file can hold are left out', () {
     final s = Sound()..on = true;
-    expect(chain(s, has: all, rate: 8000).length, 1 + 7);
+    expect(chain(s, has: all, rate: 8000).length, 7);
   });
 
   test('effects are left out where the engine lacks them', () {
@@ -60,8 +74,8 @@ void main() {
       ..mono = true
       ..night = true
       ..bass = 3;
-    expect(chain(s, has: (f) => f == 'equalizer').length, 11);
-    expect(chain(s, has: all).last.toString(), '@pan:lavfi=[pan=stereo|c0=0.5*c0+0.5*c1|c1=0.5*c0+0.5*c1]');
+    expect(chain(s, has: (f) => f == 'equalizer').length, 10);
+    expect(chain(s, has: all).last.toString(), 'pan=stereo|c0=0.5*c0+0.5*c1|c1=0.5*c0+0.5*c1');
   });
 
   test('equalizer files come in and go out', () {
