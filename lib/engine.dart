@@ -74,6 +74,8 @@ class Engine extends ChangeNotifier {
     await set('volume-max', '1000');
     // Development machines often have no sound card.
     if (Platform.isLinux && Platform.environment['INGUN_AO'] != null) await set('ao', Platform.environment['INGUN_AO']!);
+    // Without a loudspeaker a film still runs, and music does not look like a broken file.
+    await set('audio-fallback-to-null', 'yes');
     // Pictures inside music files are shown like a film of one frame.
     await set('audio-display', 'embedded-first');
     await set('audio-pitch-correction', app.keepPitch ? 'yes' : 'no');
@@ -291,6 +293,7 @@ class Engine extends ChangeNotifier {
   void _onPosition(Duration at) {
     if (at.inSeconds == _saved) return;
     _saved = at.inSeconds;
+    if (_told.isNotEmpty && _drifted(at)) _changed();
     if (_saved % 5 == 0) _keepPosition();
     if (_saved % 30 == 0) app.touch();
     if (_sleepAt != null && DateTime.now().isAfter(_sleepAt!)) {
@@ -320,18 +323,31 @@ class Engine extends ChangeNotifier {
   }
 
   String _told = '';
+  Duration _toldAt = Duration.zero;
+  final _since = Stopwatch();
+
+  /// Whether the lock screen, which counts on by itself, still shows the right place.
+  bool _drifted(Duration at) {
+    final guess = _toldAt + (player.state.playing ? _since.elapsed * player.state.rate : Duration.zero);
+    return (at - guess).abs() > const Duration(seconds: 3);
+  }
+
   void _changed() {
     notifyListeners();
     final x = current;
     if (x == null) return;
     final title = app.titleOf(x), artist = app.about[x]?.artist ?? '';
     final s = player.state;
-    final now = '$title|$artist|${s.playing}|${s.duration.inSeconds}';
-    if (now == _told) return;
+    final now = '$x|$title|$artist|${s.playing}|${s.rate}|${s.duration.inSeconds}';
+    if (now == _told && !_drifted(s.position)) return;
     _told = now;
+    _toldAt = s.position;
+    _since
+      ..reset()
+      ..start();
     unawaited(Native.title(title));
     unawaited(Native.nowPlaying({
-      'title': title, 'artist': artist, 'album': app.about[x]?.album ?? '', 'playing': s.playing, //
+      'path': x, 'title': title, 'artist': artist, 'album': app.about[x]?.album ?? '', 'playing': s.playing, //
       'position': s.position.inMilliseconds / 1000, 'duration': s.duration.inMilliseconds / 1000, 'speed': s.rate, 'video': isVideo == true,
     }));
   }

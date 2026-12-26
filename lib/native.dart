@@ -30,6 +30,12 @@ class Native {
   static final _buttons = StreamController<(String, double)>.broadcast();
   static Stream<(String, double)> get buttons => _buttons.stream;
 
+  /// The person left full screen with the window's own button.
+  static final fullscreenNow = StreamController<bool>.broadcast();
+
+  /// Android shows the app in the small window over others.
+  static final small = ValueNotifier(false);
+
   static bool supported = Platform.isWindows || Platform.isAndroid || Platform.isMacOS;
 
   static Future<void> init() async {
@@ -47,6 +53,10 @@ class Native {
         case 'dragDrop':
           hovering.value = false;
           _drops.add(paths);
+        case 'fullscreen':
+          fullscreenNow.add(a['on'] == true);
+        case 'pip':
+          small.value = a['on'] == true;
         case 'button':
           _buttons.add((a['name'] as String, (a['at'] as num? ?? 0).toDouble()));
       }
@@ -131,7 +141,6 @@ class Native {
 
   /// Android: the small window that stays over other apps.
   static Future<bool> pictureInPicture(int width, int height) async => await _call<bool>('pip', {'width': width, 'height': height}) ?? false;
-  static Future<bool> keepScreenOn(bool on) async => await _call<bool>('awake', {'on': on}) ?? false;
 
   static Future<bool> hasMediaAccess() async => !Platform.isAndroid || (await _call<bool>('hasMedia') ?? false);
   static Future<bool> requestMediaAccess() async => await _call<bool>('requestMedia') ?? false;
@@ -147,6 +156,9 @@ class Native {
   /// Asks the system for that. Windows and Android let only the person choose,
   /// so there this opens the place to do it.
   static Future<bool> makeDefault(String kind) async => await _call<bool>('makeDefault', {'kind': kind}) ?? false;
+
+  /// Android: the app that opens them without asking, which has to give that up first.
+  static Future<String?> defaultNow(String kind) async => Platform.isAndroid ? await _call<String>('defaultNow', {'kind': kind}) : null;
 
   /// What the lock screen, the notification and the media keys show. Null when nothing is open.
   static Future<void> nowPlaying(Map<String, Object?>? what) => _call('nowPlaying', what);

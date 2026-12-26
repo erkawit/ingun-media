@@ -93,6 +93,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         if (home.place != Place.library) home.go(Place.player);
         unawaited(engine.openOutside(p));
       }),
+      Native.fullscreenNow.stream.listen((on) => unawaited(home.setFull(on))),
       engine.errors.stream.listen((e) {
         if (!e.startsWith('Failed')) return;
         // In a longer queue the next one plays on.
@@ -145,6 +146,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         home.go(Place.equalizer);
       } else if (k == LogicalKeyboardKey.keyL) {
         home.go(Place.library);
+      } else if (k == LogicalKeyboardKey.comma) {
+        home.go(Place.settings);
       } else {
         return KeyEventResult.ignored;
       }
@@ -167,6 +170,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       LogicalKeyboardKey.keyF when !again => () => unawaited(home.setFull(!home.full)),
       LogicalKeyboardKey.f11 when !again => () => unawaited(home.setFull(!home.full)),
       LogicalKeyboardKey.escape when home.full => () => unawaited(home.setFull(false)),
+      LogicalKeyboardKey.escape when home.place != Place.player => () => home.go(Place.player),
       LogicalKeyboardKey.keyL when !again => engine.markLoop,
       LogicalKeyboardKey.keyT when !again => () => home.setOnTop(!home.onTop),
       LogicalKeyboardKey.keyI when !again => () => unawaited(showDetails(context)),
@@ -188,11 +192,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: Listenable.merge([app, engine, home, Native.hovering]),
+        listenable: Listenable.merge([app, engine, home, Native.hovering, Native.small]),
         builder: (context, _) {
           final size = MediaQuery.sizeOf(context);
           final film = engine.isVideo == true && engine.hasMedia;
-          final bare = home.full || size.height < 260 || (film && Platform.isAndroid && size.height < 480 && size.width > size.height && home.place == Place.player);
+          final bare = home.full || Native.small.value || size.height < 260 || (film && Platform.isAndroid && size.height < 480 && size.width > size.height && home.place == Place.player);
           final wide = size.width >= 820;
           final body = bare
               ? ColoredBox(color: film ? Colors.black : Theme.of(context).colorScheme.surface, child: film ? const Stage(bare: true) : _fullMusic())

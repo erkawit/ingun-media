@@ -1,0 +1,62 @@
+#!/bin/bash
+# Uses the app on a running emulator the way a person would, in Thai, and
+# saves pictures of it.
+set -ex
+P=com.ingun.media
+mkdir -p shots
+shot() { sleep "${2:-2}"; adb exec-out screencap -p > "shots/$1.png"; }
+fail() { shot error 0; adb logcat -d > shots/full-log.txt; echo "::error::$1"; exit 1; }
+alive() { adb shell pidof $P > /dev/null || fail "The app closed"; }
+tap() { python3 tool/ci/tap.py "$@" || fail "Could not tap $*"; }
+state() { adb shell dumpsys media_session | grep -A40 "package=$P" | grep -m1 -oE 'state=(PlaybackState \{state=)?[A-Z]*\(?[0-9]+' || true; }
+# The runner is slow, and "Launcher isn't responding" would cover the app.
+adb shell settings put global hide_error_dialogs 1
+adb install test.apk
+for i in $(seq 30); do adb shell "mkdir -p /sdcard/Music && touch /sdcard/Music/.r && rm /sdcard/Music/.r" && break; sleep 2; done
+adb push test/samples/. /sdcard/Music/
+adb shell "content call --uri content://media --method scan_volume --arg external_primary" || true
+sleep 5
+adb shell cmd locale set-app-locales $P --locales th
+adb shell am start -W -n $P/.MainActivity; shot 1-empty 8
+tap คลังสื่อ; shot 2-library-asks
+# Allows the music and the videos in the system's own window.
+tap อนุญาต; shot 2-permission 3
+adb shell pm grant $P android.permission.READ_MEDIA_AUDIO; adb shell pm grant $P android.permission.READ_MEDIA_VIDEO
+adb shell am force-stop $P
+adb shell am start -W -n $P/.MainActivity; sleep 6
+tap คลังสื่อ; shot 3-library 4
+# A song, asked for by another app, with the address the phone gives for it.
+id() { adb shell content query --uri content://media/external/$1/media --projection _id:_display_name | tr -d '\r' | grep -F "$2" | grep -oE '_id=[0-9]+' | cut -d= -f2 | head -1; }
+SONG=$(id audio .mp3); FILM=$(id video เกาะ)
+[ -n "$SONG" ] && [ -n "$FILM" ] || fail "The phone does not list the samples"
+adb shell am start -W -a android.intent.action.VIEW -t audio/mpeg -d content://media/external/audio/media/$SONG --grant-read-uri-permission -n $P/.MainActivity
+shot 4-song 7; alive
+adb shell dumpsys media_session | grep -A30 "package=$P" | head -40
+adb shell dumpsys media_session | grep -A40 "package=$P" | grep -qE 'state=(PLAYING|3)' || fail "Android does not know that it plays"
+# On in the background, with a notice, and buttons that work.
+adb shell input keyevent HOME; sleep 3
+adb shell dumpsys activity services $P | grep -q 'isForeground=true' || fail "Nothing keeps the music going"
+adb shell cmd statusbar expand-notifications; shot 5-notification 3; adb shell cmd statusbar collapse
+adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 2
+adb shell dumpsys media_session | grep -A40 "package=$P" | grep -qE 'state=(PAUSED|2)' || fail "The pause button did nothing"
+adb shell input keyevent KEYCODE_MEDIA_PLAY; sleep 2
+adb shell dumpsys media_session | grep -A40 "package=$P" | grep -qE 'state=(PLAYING|3)' || fail "The play button did nothing"
+adb shell am start -W -n $P/.MainActivity; sleep 2
+tap อีควอไลเซอร์; shot 6-equalizer
+tap ตั้งค่า; shot 7-settings
+# A film, over the song.
+adb shell am start -W -a android.intent.action.VIEW -t video/x-matroska -d content://media/external/video/media/$FILM --grant-read-uri-permission -n $P/.MainActivity
+shot 8-film 7; alive
+adb shell settings put system user_rotation 1; adb shell settings put system accelerometer_rotation 0; shot 8-film-wide 4
+adb shell settings put system user_rotation 0; sleep 2
+adb shell cmd uimode night yes; shot 9-dark 3; tap อีควอไลเซอร์; shot 9-dark-equalizer
+# Every file of the phone, one after the other, as the list on the first page plays them.
+adb root; sleep 3; adb wait-for-device
+adb shell am force-stop $P
+adb shell am start -W -a android.intent.action.VIEW -t audio/x-mpegurl -d file:///data/data/$P/files/x.m3u -n $P/.MainActivity || true
+sleep 4; alive
+adb shell "grep -c x.m3u /data/data/$P/files/media.json" | grep -q '^0' || fail "Another app may point at private files"
+adb logcat -d > shots/full-log.txt
+! grep -E "FATAL EXCEPTION|EXCEPTION CAUGHT|Unhandled Exception" shots/full-log.txt
+adb shell dumpsys meminfo $P | grep -E "TOTAL PSS" || true
+echo "Used the app on Android $(adb shell getprop ro.build.version.release)"

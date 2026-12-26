@@ -5,10 +5,10 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = ingun_media
+PRODUCT_NAME = IngUn Media
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.ingun.ingunMedia
+PRODUCT_BUNDLE_IDENTIFIER = com.ingun.media
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.ingun. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 PlayCH

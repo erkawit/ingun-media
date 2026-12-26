@@ -47,6 +47,21 @@ class _SettingsViewState extends State<SettingsView> with WidgetsBindingObserver
     if (mounted) setState(() => _own = m);
   }
 
+  /// Android only asks again once the app chosen before has let go.
+  Future<bool> _giveUp(BuildContext context, String other) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(tr('defaultApp')),
+          content: Text(tr('defaultOther').replaceAll('{app}', other)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('cancel'))),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('openSettings'))),
+          ],
+        ),
+      ) ??
+      false;
+
   @override
   Widget build(BuildContext context) {
     Live.watch(context);
@@ -111,6 +126,8 @@ class _SettingsViewState extends State<SettingsView> with WidgetsBindingObserver
                           ])
                         : OutlinedButton(
                             onPressed: () async {
+                              final other = await Native.defaultNow(k);
+                              if (other != null && (!context.mounted || !await _giveUp(context, other))) return;
                               final ok = await Native.makeDefault(k);
                               await _look();
                               if (!ok && context.mounted) say(context, tr('defaultFailed'));
