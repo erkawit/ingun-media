@@ -42,6 +42,7 @@ dark false
 hdiutil detach "/Volumes/IngUn Media"
 # The app updates itself: "Later" at first, then "Install now" when it opens again.
 python3 tool/ci/releases.py 8123 dist/IngUn-Media.dmg & SERVER=$!
+curl -sf --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8123/releases/download/v9.9.9/SHA256SUMS.txt || fail "The pretended releases are not there"
 key() { osascript -e "tell application \"System Events\" to key code $1"; sleep 1; }
 start() {
   INGUN_UPDATES=http://127.0.0.1:8123 "$APP/Contents/MacOS/IngUn Media" > shots/log-update.txt 2>&1 & U=$!

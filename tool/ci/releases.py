@@ -7,6 +7,7 @@ import hashlib
 import http.server
 import os
 import re
+import socketserver
 import sys
 import time
 
@@ -47,4 +48,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 time.sleep(0.2)
 
 
-http.server.ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()
+class Server(http.server.ThreadingHTTPServer):
+    def server_bind(self):
+        # The usual one asks the network for this machine's name, which takes long and makes a Mac ask for permission.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = "localhost", port
+
+
+Server(("127.0.0.1", port), Handler).serve_forever()
