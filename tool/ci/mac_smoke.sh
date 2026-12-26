@@ -7,7 +7,11 @@ S="$HOME/Samples"
 mkdir -p shots "$INGUN_DATA"; cp -R test/samples "$S"
 printf '{"folders":["%s"],"language":"th"}' "$S" > "$INGUN_DATA/media.json"
 shot() { screencapture -x "shots/$1.png"; }
-fail() { shot error; cat shots/log.txt || true; echo "::error::$1"; exit 1; }
+fail() {
+  shot error; cat shots/log.txt || true; sleep 10
+  ls -t ~/Library/Logs/DiagnosticReports/IngUn* 2>/dev/null | head -1 | while read -r f; do python3 tool/ci/crash.py "$f"; done
+  echo "::error::$1"; exit 1
+}
 keys() { osascript -e "tell application \"System Events\" to $1"; sleep "${2:-1}"; }
 title() { osascript -e 'tell application "System Events" to get name of first window of (first process whose unix id is '$P')'; }
 front() { osascript -e 'tell application "System Events" to set frontmost of (first process whose unix id is '$P') to true'; sleep 1; }

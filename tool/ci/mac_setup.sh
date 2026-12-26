@@ -4,7 +4,11 @@ set -ex
 APP="/Applications/IngUn Media.app"
 mkdir -p shots
 shot() { screencapture -x "shots/$1.png"; }
-fail() { shot setup-error; echo "::error::$1"; exit 1; }
+why() {
+  ps -axo pid=,comm= | grep IngUn
+  ls -t ~/Library/Logs/DiagnosticReports/IngUn* 2>/dev/null | head -1 | while read -r f; do python3 tool/ci/crash.py "$f"; done
+}
+fail() { shot setup-error; sleep 10; why || true; echo "::error::$1"; exit 1; }
 dark() { osascript -e "tell application \"System Events\" to tell appearance preferences to set dark mode to $1"; sleep 2; }
 enter() { osascript -e 'tell application "System Events" to key code 36'; }
 running() { ps -axo comm= | grep -qF "$1"; }
