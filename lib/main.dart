@@ -27,7 +27,7 @@ Future<void> main(List<String> args) async {
   });
   MediaKit.ensureInitialized();
   await AppState.load();
-  engine = Engine();
+  engine = Engine(canAccelerate: await Native.canAccelerate());
   await Native.init();
   final files = args.where((a) => !a.startsWith('--')).toList();
   if (files.isNotEmpty) Native.openRequests.add(files);

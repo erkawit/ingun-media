@@ -62,13 +62,9 @@ class _StageState extends State<Stage> {
     if (!engine.hasMedia) return const _Nothing();
     final film = engine.isVideo == true;
     final body = film
-        ? _picture(true)
-        : engine.hasCover
-            // Until the first frame is there, the picture is a hole.
-            ? Stack(fit: StackFit.expand, children: [
-                const _NoCover(),
-                ValueListenableBuilder(valueListenable: engine.picture.rect, builder: (_, r, child) => r == null || r.width < 2 ? const SizedBox() : child!, child: _picture(false)),
-              ])
+        ? _picture()
+        : engine.cover != null
+            ? Image.memory(engine.cover!, fit: BoxFit.cover, cacheWidth: 900, gaplessPlayback: true, filterQuality: FilterQuality.medium, errorBuilder: (_, _, _) => const _NoCover())
             : const _NoCover();
     if (!film) return _Music(cover: body, bare: widget.bare);
     final touch = Platform.isAndroid;
@@ -154,13 +150,13 @@ class _StageState extends State<Stage> {
     );
   }
 
-  Widget _picture(bool film) => Video(
+  Widget _picture() => Video(
         controller: engine.picture,
         controls: NoVideoControls,
         fit: home.fill ? BoxFit.cover : BoxFit.contain,
-        aspectRatio: film ? home.ratio : null,
-        fill: film ? Colors.black : Colors.transparent,
-        wakelock: film,
+        aspectRatio: home.ratio,
+        fill: Colors.black,
+        wakelock: true,
         pauseUponEnteringBackgroundMode: false,
         filterQuality: FilterQuality.medium,
         subtitleViewConfiguration: SubtitleViewConfiguration(
@@ -308,12 +304,19 @@ class SeekBar extends StatefulWidget {
 class _SeekBarState extends State<SeekBar> {
   double? _drag;
 
+  /// The engine tells the place dozens of times a second. Drawing it more often
+  /// than it visibly moves would keep the computer busy for nothing.
+  final _place = engine.player.stream.position.distinct((a, b) {
+    final step = (engine.player.state.duration.inMilliseconds / 800).clamp(100, 1000);
+    return a.inSeconds == b.inSeconds && (a - b).inMilliseconds.abs() < step;
+  });
+
   @override
   Widget build(BuildContext context) {
     Live.watch(context);
     final cs = Theme.of(context).colorScheme;
     return StreamBuilder<Duration>(
-      stream: engine.player.stream.position,
+      stream: _place,
       builder: (context, _) {
         final s = engine.player.state, all = s.duration.inMilliseconds.toDouble();
         final at = (_drag ?? s.position.inMilliseconds.toDouble()).clamp(0.0, all);

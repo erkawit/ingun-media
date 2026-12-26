@@ -2,6 +2,7 @@ import AVFoundation
 import Cocoa
 import FlutterMacOS
 import MediaPlayer
+import OpenGL
 import UniformTypeIdentifiers
 
 /// The Mac half of lib/native.dart.
@@ -40,6 +41,21 @@ final class Native: NSObject {
     }
   }
 
+  /// The same question media_kit_video puts, which takes the answer for granted.
+  private static func canAccelerate() -> Bool {
+    let want: [CGLPixelFormatAttribute] = [
+      kCGLPFAOpenGLProfile, CGLPixelFormatAttribute(kCGLOGLPVersion_3_2_Core.rawValue), kCGLPFAAccelerated, kCGLPFADoubleBuffer,
+      kCGLPFAColorSize, CGLPixelFormatAttribute(rawValue: 64), kCGLPFAColorFloat, kCGLPFABackingStore, kCGLPFAAllowOfflineRenderers,
+      kCGLPFASupportsAutomaticGraphicsSwitching, CGLPixelFormatAttribute(rawValue: 0),
+    ]
+    var format: CGLPixelFormatObj?
+    var count: GLint = 0
+    CGLChoosePixelFormat(want, &format, &count)
+    guard let f = format else { return false }
+    CGLDestroyPixelFormat(f)
+    return true
+  }
+
   func open(_ paths: [String]) {
     if paths.isEmpty { return }
     if early != nil { early! += paths } else { channel?.invokeMethod("openPaths", arguments: ["paths": paths]) }
@@ -55,6 +71,7 @@ final class Native: NSObject {
       result(early ?? [])
       early = nil
     case "isSetup": result(Native.isSetup)
+    case "canAccelerate": result(Native.canAccelerate())
     case "titleBar":
       window?.appearance = NSAppearance(named: a["dark"] as? Bool == true ? .darkAqua : .aqua)
       result(nil)

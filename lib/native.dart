@@ -113,6 +113,10 @@ class Native {
     }
   }
 
+  /// Whether films can be drawn by the graphics card. The video plugin does not
+  /// ask on a Mac, and would end the app where they cannot.
+  static Future<bool> canAccelerate() async => !Platform.isMacOS || (await _call<bool>('canAccelerate') ?? true);
+
   static Future<bool> isSetup() async => await _call<bool>('isSetup') ?? false;
   static Future<void> setupWindow(Size s) => _call('setupWindow', {'width': s.width, 'height': s.height});
   static Future<void> dragWindow() => _call('dragWindow');

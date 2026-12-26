@@ -26,7 +26,8 @@ class Chapter {
 /// Plays things: the queue, the sound filters and the picture. Everything goes
 /// through libmpv, which brings FFmpeg's decoders along.
 class Engine extends ChangeNotifier {
-  Engine() {
+  /// [canAccelerate] is false on machines whose graphics cannot draw a film, such as many virtual ones.
+  Engine({bool canAccelerate = true}) {
     player = Player(
       configuration: const PlayerConfiguration(
         title: 'IngUn Media',
@@ -36,7 +37,7 @@ class Engine extends ChangeNotifier {
         ],
       ),
     );
-    picture = VideoController(player, configuration: VideoControllerConfiguration(enableHardwareAcceleration: app.hardware));
+    picture = VideoController(player, configuration: VideoControllerConfiguration(enableHardwareAcceleration: canAccelerate && app.hardware));
     final s = player.stream;
     _subs.addAll([
       s.playlist.listen(_onQueue),
@@ -44,7 +45,7 @@ class Engine extends ChangeNotifier {
       s.completed.listen((_) => _changed()),
       s.tracks.listen((_) => unawaited(_look())),
       s.track.listen((_) => _changed()),
-      s.duration.listen((_) => _changed()),
+      s.duration.listen(_onLength),
       s.audioParams.listen((a) {
         final rate = (a.sampleRate ?? 48000).toDouble(), channels = a.channelCount ?? 2;
         if (rate == _rate && channels == _channels) return;
@@ -215,7 +216,10 @@ class Engine extends ChangeNotifier {
 
   /// Null while it is not known yet.
   bool? isVideo;
-  bool hasCover = false;
+
+  /// The picture inside a music file. Shown as a picture of its own, because
+  /// the surface films are drawn on keeps the last film's shape and frame.
+  Uint8List? cover;
   List<Chapter> chapters = const [];
   String? _last;
 
@@ -224,7 +228,7 @@ class Engine extends ChangeNotifier {
     if (now != null && now != _last) {
       _last = now;
       isVideo = null;
-      hasCover = false;
+      cover = null;
       chapters = const [];
       a = b = null;
       app.remember(now);
@@ -235,15 +239,28 @@ class Engine extends ChangeNotifier {
     _changed();
   }
 
+  /// The engine often knows the length a moment after everything else.
+  void _onLength(Duration d) {
+    final x = current, old = app.about[x];
+    if (x != null && old != null && d > Duration.zero && old.ms != d.inMilliseconds && _looked == x) {
+      app.learn(x, About(title: old.title, artist: old.artist, album: old.album, ms: d.inMilliseconds));
+    }
+    _changed();
+  }
+
   int _looking = 0;
+
+  /// The file [_look] has already read, so that a length is never put to the wrong one.
+  String? _looked;
   Future<void> _look() async {
     final path = current, turn = ++_looking;
+    if (path != _looked) _looked = null;
     if (path == null) return;
     final n = int.tryParse(await get('track-list/count')) ?? 0;
-    var film = false, cover = false;
+    var film = false, pictured = false;
     for (var i = 0; i < n; i++) {
       if (await get('track-list/$i/type') != 'video') continue;
-      await get('track-list/$i/albumart') == 'yes' ? cover = true : film = true;
+      await get('track-list/$i/albumart') == 'yes' ? pictured = true : film = true;
     }
     final chaptersFound = <Chapter>[];
     final count = min(int.tryParse(await get('chapter-list/count')) ?? 0, 400);
@@ -260,10 +277,19 @@ class Engine extends ChangeNotifier {
     );
     if (turn != _looking || current != path || n == 0) return;
     isVideo = film;
-    hasCover = cover;
     chapters = chaptersFound;
     app.learn(path, about);
+    _looked = path;
     _changed();
+    for (var i = 0; pictured && !film && i < 8; i++) {
+      await Future<void>.delayed(Duration(milliseconds: 60 * (i + 1)));
+      if (turn != _looking || current != path) return;
+      final got = await player.screenshot(format: 'image/jpeg');
+      if (turn != _looking || current != path) return;
+      if (got == null || got.isEmpty) continue;
+      cover = got;
+      return notifyListeners();
+    }
   }
 
   /// Lines about the file for the information window.
