@@ -46,7 +46,17 @@ tap 'แท็บที่ 3'; shot 6-equalizer
 tap 'แท็บที่ 4'; shot 7-settings
 # A film, over the song.
 adb shell am start -W -a android.intent.action.VIEW -t video/x-matroska -d content://media/external/video/media/$FILM --grant-read-uri-permission -n $P/.MainActivity
-shot 8-film 7; alive
+shot 8-film 9; alive
+# The sky of the film is anything but black.
+python3 -m pip install -q pillow
+python3 - <<'W' || fail "The film is not to be seen"
+from PIL import Image
+i = Image.open("shots/8-film.png").convert("RGB")
+i = i.crop((i.width // 4, i.height // 8, i.width * 3 // 4, i.height * 5 // 8)).resize((40, 60))
+lit = sum(max(p) > 90 for p in i.getdata())
+print("Lit parts of the film:", lit, "of", 40 * 60)
+raise SystemExit(lit < 300)
+W
 adb shell settings put system user_rotation 1; adb shell settings put system accelerometer_rotation 0; shot 8-film-wide 4
 adb shell settings put system user_rotation 0; sleep 2
 adb shell cmd uimode night yes; shot 9-dark 3; tap 'แท็บที่ 3'; shot 9-dark-equalizer

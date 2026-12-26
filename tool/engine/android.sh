@@ -20,7 +20,7 @@ export PATH="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin:
 cat "$ANDROID_NDK_LATEST_HOME/source.properties"
 API=24
 for abi in arm64-v8a armeabi-v7a x86_64; do
-  extra=() assasm=enabled
+  extra=() assasm=auto
   case $abi in
     arm64-v8a) triple=aarch64-linux-android; family=aarch64; cpu=armv8-a ;;
     armeabi-v7a) triple=armv7a-linux-androideabi; family=arm; cpu=armv7-a; extra=(--enable-neon) ;;
