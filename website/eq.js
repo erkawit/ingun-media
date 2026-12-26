@@ -1,7 +1,7 @@
 // The equalizer demo: ten Web Audio filters, a sample loop made in code, or a file the visitor picks (it never leaves the browser).
 {
 const $ = id => document.getElementById(id), L = (th, en) => document.documentElement.lang === "th" ? th : en;
-const FREQ = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000], MAX = 12;
+const FREQ = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000], MAX = 15;
 const name = f => f < 1000 ? String(f) : f / 1000 + "k";
 const PRESETS = [
   ["ปกติ", "Flat", [0,0,0,0,0,0,0,0,0,0]],
@@ -74,7 +74,7 @@ const draw = () => {
   const r = Math.min(2, devicePixelRatio), w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
   if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r) }
   g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
-  const s = getComputedStyle(cv), ac = s.color, line = s.borderTopColor, x = f => Math.log(f / 20) / Math.log(1000) * w, y = d => h / 2 - d / 16 * (h / 2);
+  const s = getComputedStyle(cv), ac = s.color, line = s.borderTopColor, x = f => Math.log(f / 20) / Math.log(1000) * w, y = d => h / 2 - d / 18 * (h / 2);
   if (playing && scope) {
     scope.getByteFrequencyData(bins); g.fillStyle = ac; g.globalAlpha = .22; const n = Math.max(24, Math.min(72, w / 14 | 0)), res = ctx.sampleRate / scope.fftSize;
     for (let i = 0; i < n; i++) { const a = 20 * 1000 ** (i / n), b = 20 * 1000 ** ((i + 1) / n); let m = 0; for (let k = Math.round(a / res); k <= Math.max(Math.round(a / res), b / res) && k < bins.length; k++) m = Math.max(m, bins[k]); const v = m / 255 * h * .92; g.fillRect(x(a) + 1, h - v, w / n - 2, v) }
