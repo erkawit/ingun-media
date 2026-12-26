@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IngUn Media | โปรแกรมเล่นเพลงและวิดีโอสำหรับ Windows, Mac และ Android</title>
+<meta name="description" content="IngUn Media โปรแกรมเล่นเพลงและวิดีโอ พร้อมอีควอไลเซอร์แบบละเอียด สำหรับ Windows, Mac และ Android กำลังพัฒนา">
+<meta property="og:title" content="IngUn Media">
+<meta property="og:description" content="โปรแกรมเล่นเพลงและวิดีโอ พร้อมอีควอไลเซอร์แบบละเอียด กำลังพัฒนา">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ingun-media.vercel.app/">
+<meta property="og:image" content="https://ingun-media.vercel.app/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/anuphan-thai-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-movie" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></symbol>
+<symbol id="i-eq" viewBox="0 0 24 24"><path d="M6 4v8M6 16v4M12 4v3M12 11v9M18 4v10M18 18v2"/><circle cx="6" cy="14" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="18" cy="16" r="2"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M4 7h11M4 12h11M4 17h7M17 13v7l4-3.500z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 6v12M16 6v12" stroke-width="3.500"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M18 6v12l-9-6zM6 6v12"/></symbol>
+<symbol id="i-fwd" viewBox="0 0 24 24"><path d="M6 6v12l9-6zM18 6v12"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-cc" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h5M15 15h2M7 11h2M12 11h5"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.500-4.500"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.500-4.500M12 15l4.500-4.500M5 20h14"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10.500h1.500a2.500 2.500 0 0 1 0 5H17M9 3v2.500M13 3v2.500"/></symbol>
+<symbol id="i-feather" viewBox="0 0 24 24"><path d="M4 20 15 9M8 16h6.500l4-4a5 5 0 0 0-7-7l-5.500 5.500V18M11.500 12.500H18"/></symbol>
+<symbol id="i-tap" viewBox="0 0 24 24"><path d="M9 12V5.500a1.500 1.500 0 0 1 3 0V11l5.500 1.200a2 2 0 0 1 1.500 2.300l-.7 3.500a3 3 0 0 1-3 2.500h-3a4 4 0 0 1-3-1.500L5.500 14a1.500 1.500 0 0 1 2.300-1.900z"/></symbol>
+<symbol id="i-pair" viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="10" rx="2"/><path d="M6 19h5"/><rect x="17" y="9" width="5" height="10" rx="1.500"/></symbol>
+<!-- The film frame used in every mock-up: sunrise over a sea of mist. Drawn for this site. -->
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0c69"/><stop offset=".42" stop-color="#a51f9a"/><stop offset=".68" stop-color="#ff5b4a"/><stop offset="1" stop-color="#ffc04a"/></linearGradient>
+<linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9b0" stop-opacity=".85"/><stop offset="1" stop-color="#d06ab5" stop-opacity=".2"/></linearGradient>
+<symbol id="film" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><rect width="1600" height="900" fill="url(#sky)"/><circle cx="1010" cy="520" r="92" fill="#ffe9a8"/><path d="M0 610 180 500l140 70 210-170 190 150 170-70 220 120 200-130 290 140v290H0z" fill="#7c1d86"/><path d="M0 640q200-60 420-10t460-10 420 0 300-10v110H0z" fill="url(#mist)"/><path d="M0 720 260 590l210 100 250-60 260 110 240-120 380 130v150H0z" fill="#471267"/><path d="M0 760q260-50 520 0t560-10 520 10v80H0z" fill="url(#mist)" opacity=".6"/><path d="M0 830 320 740l330 90 380-50 570 80v40H0z" fill="#1d0838"/></symbol>
+</svg>
+<a class="skip" href="#main" data-i="skip">ข้ามไปเนื้อหา</a>
+<header><div class="in">
+  <a class="logo" href="#main"><img src="img/logo.png" alt="" width="40" height="40"><span>IngUn <b>Media</b></span></a>
+  <nav><a href="#tour" data-i="n0">หน้าตาแอพ</a><a href="#eq" data-i="n1">ลองปรับเสียง</a><a href="#formats" data-i="n2">ชนิดไฟล์</a><a href="#download" data-i="n3">ดาวน์โหลด</a></nav>
+  <button class="tog" id="lang" type="button" lang="en">English</button>
+  <div class="seg" role="group" id="theme"><button type="button" data-t="light"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></button><button type="button" data-t="dark"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button></div>
+</div></header>
+<main id="main">
+<section class="band hero"><div class="in">
+  <h1 data-i="h1">ฟังเพลงและดูวิดีโอ ในแอพเดียว</h1>
+  <p class="lead" data-i="sub">IngUn Media คือโปรแกรมเล่นสื่อสำหรับ Windows, Mac และ Android ออกแบบให้เบา ใช้ง่าย และปรับเสียงได้ละเอียดด้วยอีควอไลเซอร์</p>
+  <div class="dl"><span id="herodl" style="display:contents"></span><a class="btn alt" href="#eq"><svg class="i" aria-hidden="true"><use href="#i-eq"/></svg><span data-i="try">ลองปรับเสียง</span></a></div>
+  <div class="stage" aria-hidden="true"><div class="win" id="hw"></div><div class="phone" id="hp"></div></div>
+  <p class="cap" data-i="cap">ภาพจำลองแบบหน้าจอ หน้าตาจริงอาจเปลี่ยนไปก่อนเปิดตัว ลองสลับโทนมืดและสว่างที่มุมขวาบน</p>
+</div></section>
+
+<section class="band tour" id="tour"><div class="in">
+  <h2 data-i="m1">ดูแบบหน้าจอที่กำลังสร้าง</h2>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="track" id="track" role="tabpanel">
+    <div class="slide"><div class="rig">
+      <div class="dev imac back"><div class="face"><div class="shot" data-back></div></div><div class="chin"></div><div class="neck"></div><div class="foot"></div></div>
+      <div class="dev mac front"><div class="lid"><div class="screen"><div class="notch"></div><div class="shot"></div></div></div><div class="base"></div></div>
+    </div></div>
+    <div class="slide"><div class="rig pc">
+      <div class="dev tower"><div class="case"><i></i><i></i></div></div>
+      <div class="dev moni back"><div class="face"><div class="tbar"><img src="img/logo.png" alt=""><span>IngUn Media</span><i></i><i></i><i></i></div><div class="shot" data-back></div></div><div class="neck"></div><div class="foot"></div></div>
+      <div class="dev mac note front"><div class="lid"><div class="screen"><div class="notch"></div><div class="tbar"><img src="img/logo.png" alt=""><span>IngUn Media</span><i></i><i></i><i></i></div><div class="shot"></div></div></div><div class="base"></div></div>
+    </div></div>
+    <div class="slide"><div class="rig hand">
+      <div class="dev droid duo1"><div class="shot" data-ph data-back></div></div>
+      <div class="dev droid duo2"><div class="shot" data-ph></div></div>
+    </div></div>
+  </div>
+  <div class="pick"><button type="button" id="prev"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><div class="tabs" id="devs"></div><button type="button" id="next"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div>
+  <div class="about"><div><h3 id="tt"></h3><p id="tp"></p></div><dl id="tk"></dl></div>
+  <p class="cap" data-i="m2">ภาพจำลองแบบหน้าจอบนภาพจำลองของแต่ละอุปกรณ์ ชื่อเพลงและวิดีโอเป็นตัวอย่าง</p>
+</div></section>
+
+<section class="band tint" id="eq"><div class="in">
+  <h2 data-i="e1">ลองปรับเสียงตรงนี้ได้เลย</h2>
+  <p class="narrow" data-i="e2">กดเล่น แล้วเลื่อนแต่ละย่านขึ้นหรือลงเพื่อฟังความต่าง ใช้เพลงตัวอย่างหรือเลือกเพลงจากเครื่องของคุณก็ได้ ไฟล์จะเล่นในเบราว์เซอร์นี้เท่านั้น ไม่ถูกส่งออกไปไหน</p>
+  <div class="tool mixer">
+    <div class="mixtop"><button class="pill go" id="play" type="button"></button><label class="pill"><input type="file" id="pickfile" accept="audio/*,video/*"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span data-i="e3">เลือกเพลงของฉัน</span></label><span id="src-name" role="status"></span><span class="sp"></span><button class="pill" id="power" type="button" aria-pressed="true"></button></div>
+    <canvas id="curve" role="img"></canvas>
+    <div class="faders" id="faders"></div>
+    <div class="presets" id="presets" role="group"></div>
+  </div>
+  <p class="cap" data-i="e4">นี่คือตัวอย่างที่ทำงานบนหน้าเว็บ มี 10 ย่านเสียง ย่านละ ±12 dB ส่วนอีควอไลเซอร์ในแอพกำลังพัฒนา</p>
+</div></section>
+
+<section class="band" id="formats"><div class="in">
+  <h2 data-i="f0">ไฟล์แบบไหนก็อยากให้เปิดได้</h2>
+  <p class="narrow" data-i="f0b">นี่คือชนิดไฟล์ที่เราตั้งเป้าให้รองรับ รายการสุดท้ายจะประกาศหลังทดสอบครบทุกระบบ</p>
+  <div class="fmt">
+    <div class="card"><h3><svg class="i k-movie" aria-hidden="true"><use href="#i-movie"/></svg><span data-i="f4">วิดีโอ</span></h3><ul class="exts" id="xv"></ul></div>
+    <div class="card"><h3><svg class="i k-music" aria-hidden="true"><use href="#i-music"/></svg><span data-i="f5">เสียง</span></h3><ul class="exts" id="xa"></ul></div>
+  </div>
+</div></section>
+
+<section class="band tint" id="look"><div class="in two">
+  <div><h2 data-i="l1">อ่านสบาย⁠ตา ทั้งกลางวันและกลางคืน</h2><p data-i="l2">แอพออกแบบให้มีทั้งโทนมืดและสว่าง และมีเมนูหลายภาษา ลองปรับขนาดตัวอักษรของรายการเพลงดูได้ตรงนี้</p></div>
+  <div class="tool"><div class="set"><label for="fs"><span data-i="l3">ขนาดตัวอักษร</span><input type="range" id="fs" min="14" max="26" value="17"></label><label class="chk" for="fw"><input type="checkbox" id="fw"><span data-i="l4">ตัวหนา</span></label></div><div class="view" id="view"></div></div>
+</div></section>
+
+<section class="band" id="aim"><div class="in two top">
+  <div><h2 data-i="v0">สิ่งที่เรายึดไว้ตอนสร้าง</h2><p data-i="v0b">IngUn Media เป็นโปรแกรมที่ 4 ของ IngUn ต่อจาก IngUn Explorer, IngUn Browser และ IngUn Compress</p></div>
+  <ul class="facts"><li><svg class="i" aria-hidden="true"><use href="#i-feather"/></svg><div><h3 data-i="v1">เบา</h3><p data-i="v1b">เปิดไว ใช้ทรัพยากรเครื่องน้อย และไม่ใส่สิ่งที่ไม่เกี่ยวกับการเล่นเพลงและวิดีโอ</p></div></li><li><svg class="i" aria-hidden="true"><use href="#i-tap"/></svg><div><h3 data-i="v2">ใช้ง่าย</h3><p data-i="v2b">ปุ่มที่ใช้บ่อยอยู่บนหน้าจอเสมอ ส่วนการปรับแบบละเอียดเปิดดูเมื่อต้องการ</p></div></li><li><svg class="i" aria-hidden="true"><use href="#i-pair"/></svg><div><h3 data-i="v3">คุ้นมือทุกเครื่อง</h3><p data-i="v3b">หน้าตาและวิธีใช้ไปทางเดียวกันบน Windows, Mac และ Android และเข้าชุดกับโปรแกรมอื่นของ IngUn</p></div></li></ul>
+</div></section>
+
+<section class="band" id="features" hidden><div class="in"><h2 data-i="f1">ความสามารถในรุ่นนี้</h2><table><thead><tr><th data-i="f2">ความสามารถ</th><th>Windows</th><th>Mac</th><th>Android</th></tr></thead><tbody id="feat"></tbody></table></div></section>
+
+<section class="band tint" id="download"><div class="in"><h2 data-i="d1">ดาวน์โหลด IngUn Media</h2><p class="meta" id="soon" data-i="d2">แอพกำลังพัฒนา ลิงก์ดาวน์โหลดของแต่ละระบบจะขึ้นตรงนี้เมื่อรุ่นแรกพร้อม</p>
+  <div class="get">
+    <div class="card"><h3>Windows</h3><p class="meta" id="mw"></p><div class="dl" id="dw"></div></div>
+    <div class="card"><h3>Mac</h3><p class="meta" id="mm"></p><div class="dl" id="dm"></div></div>
+    <div class="card"><h3>Android</h3><p class="meta" id="ma"></p><div class="dl" id="da"></div></div>
+  </div>
+  <p class="more"><a id="sums" hidden data-i="v7">ดูค่า SHA-256 ของรุ่นนี้</a></p>
+</div></section>
+<section class="band give" id="donate"><div class="in"><img src="img/logo.png" alt="" width="72" height="72" loading="lazy"><p data-i="dn">กาแฟ 1 แก้วต่อเวลาให้ไปต่อ...</p><a class="btn" href="https://buymeacoffee.com/erkawit" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-cup"/></svg><span data-i="db">Donate ผ่าน Buy Me a Coffee</span></a></div></section>
+</main>
+<footer><div class="in"><p>IngUn Media</p><a href="https://ingun-explorer.vercel.app/">IngUn Explorer</a><a id="src" hidden data-i="src">ซอร์สโค้ดบน GitHub</a><a href="#main" data-i="top">กลับขึ้นบน</a></div></footer>
+<script src="release.js"></script>
+<script src="app.js"></script>
+<script src="eq.js"></script>
+</body>
+</html>
