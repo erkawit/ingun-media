@@ -11,6 +11,7 @@ import '../lists.dart';
 import '../native.dart';
 import '../state.dart';
 import 'home.dart';
+import 'live.dart';
 import 'theme.dart';
 
 enum Kind { all, music, film }
@@ -72,6 +73,7 @@ class FileRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Live.watch(context);
     final cs = Theme.of(context).colorScheme, about = app.about[path], audio = isAudioName(path);
     final small = TextStyle(fontSize: 12, color: cs.onSurfaceVariant);
     final lower = detail ?? about?.artist ?? '';
@@ -129,7 +131,17 @@ class _LibraryViewState extends State<LibraryView> {
     if (mounted) setState(() => _access = a);
   }
 
+  // Sorting thousands of names takes a while, and every play or pause redraws.
+  (List<MediaFile>, int, String, Kind, Order)? _for;
+  List<MediaFile> _found = const [];
   List<MediaFile> _shown() {
+    final now = (app.library, app.known, _find, _kind, _order);
+    if (now == _for) return _found;
+    _for = now;
+    return _found = _look();
+  }
+
+  List<MediaFile> _look() {
     final words = _find.toLowerCase().split(' ').where((w) => w.isNotEmpty);
     final l = [
       for (final f in app.library)
@@ -153,6 +165,7 @@ class _LibraryViewState extends State<LibraryView> {
 
   @override
   Widget build(BuildContext context) {
+    Live.watch(context);
     final cs = Theme.of(context).colorScheme, l = _shown(), paths = [for (final f in l) f.path];
     final now = engine.current;
     final rows = <Widget Function()>[];
@@ -175,7 +188,7 @@ class _LibraryViewState extends State<LibraryView> {
       child: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 8, 8),
-          child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          child: SizedBox(width: double.infinity, child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
             SizedBox(
               width: 260,
               child: TextField(
@@ -204,7 +217,7 @@ class _LibraryViewState extends State<LibraryView> {
                 Tool(Icons.refresh, tr('rescan'), () => unawaited(app.scan())),
               if (paths.isNotEmpty) Tool(Icons.play_circle_outline, tr('playAll'), () => unawaited(engine.open(paths))),
             ]),
-          ]),
+          ])),
         ),
         const Divider(),
         Expanded(
@@ -282,7 +295,9 @@ class _Hint extends StatelessWidget {
 class QueueView extends StatelessWidget {
   const QueueView({super.key});
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
+  Widget build(BuildContext context) {
+    Live.watch(context);
+    return ListenableBuilder(
         listenable: Listenable.merge([engine, app]),
         builder: (context, _) {
           final q = [for (final m in engine.queue) Engine.pathOf(m)];
@@ -339,6 +354,7 @@ class QueueView extends StatelessWidget {
           ]);
         },
       );
+  }
 }
 
 /// A saved list.
@@ -346,7 +362,9 @@ class ListPage extends StatelessWidget {
   const ListPage(this.list, {super.key});
   final SavedList list;
   @override
-  Widget build(BuildContext context) => Sheet(
+  Widget build(BuildContext context) {
+    Live.watch(context);
+    return Sheet(
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 6, 8),
@@ -408,4 +426,5 @@ class ListPage extends StatelessWidget {
           ),
         ]),
       );
+  }
 }

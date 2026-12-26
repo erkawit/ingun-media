@@ -14,6 +14,7 @@ import '../native.dart';
 import '../state.dart';
 import 'equalizer.dart' show LabeledSlider;
 import 'home.dart';
+import 'live.dart';
 import 'theme.dart';
 
 /// The picture, or for music its cover.
@@ -57,9 +58,18 @@ class _StageState extends State<Stage> {
 
   @override
   Widget build(BuildContext context) {
+    Live.watch(context);
     if (!engine.hasMedia) return const _Nothing();
     final film = engine.isVideo == true;
-    final body = film || engine.hasCover ? _picture(film) : const _NoCover();
+    final body = film
+        ? _picture(true)
+        : engine.hasCover
+            // Until the first frame is there, the picture is a hole.
+            ? Stack(fit: StackFit.expand, children: [
+                const _NoCover(),
+                ValueListenableBuilder(valueListenable: engine.picture.rect, builder: (_, r, child) => r == null || r.width < 2 ? const SizedBox() : child!, child: _picture(false)),
+              ])
+            : const _NoCover();
     if (!film) return _Music(cover: body, bare: widget.bare);
     final touch = Platform.isAndroid;
     final view = MediaQuery.sizeOf(context);
@@ -167,12 +177,14 @@ class _NoCover extends StatelessWidget {
   const _NoCover();
   @override
   Widget build(BuildContext context) {
+    Live.watch(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
+          stops: const [0, 0.5, 1],
           colors: dark ? const [Color(0xFF3A2413), Color(0xFF3B1236), Color(0xFF241047)] : const [Color(0xFFFFE9C7), Color(0xFFFAD3E8), Color(0xFFDDCBFA)],
         ),
       ),
@@ -187,7 +199,8 @@ class _Music extends StatelessWidget {
   final bool bare;
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme, path = engine.current!, about = app.about[path];
+    Live.watch(context);
+    final cs = Theme.of(context).colorScheme, path = engine.current ?? '', about = app.about[path];
     return LayoutBuilder(builder: (context, box) {
       final side = (box.maxHeight - 130).clamp(60.0, box.maxWidth * 0.8).clamp(60.0, 460.0);
       final flat = box.maxHeight < 330;
@@ -219,6 +232,7 @@ class _Nothing extends StatelessWidget {
   const _Nothing();
   @override
   Widget build(BuildContext context) {
+    Live.watch(context);
     final cs = Theme.of(context).colorScheme;
     final recent = app.recent.take(5).toList();
     return Center(
@@ -296,6 +310,7 @@ class _SeekBarState extends State<SeekBar> {
 
   @override
   Widget build(BuildContext context) {
+    Live.watch(context);
     final cs = Theme.of(context).colorScheme;
     return StreamBuilder<Duration>(
       stream: engine.player.stream.position,
@@ -357,7 +372,9 @@ class Transport extends StatelessWidget {
   final bool over;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+  Widget build(BuildContext context) {
+    Live.watch(context);
+    return LayoutBuilder(builder: (context, box) {
         final cs = Theme.of(context).colorScheme, wide = box.maxWidth >= 760;
         final path = engine.current;
         final main = Row(mainAxisSize: MainAxisSize.min, children: [
@@ -434,6 +451,7 @@ class Transport extends StatelessWidget {
           ]),
         ]);
       });
+  }
 }
 
 class VolumeControl extends StatelessWidget {
@@ -441,6 +459,7 @@ class VolumeControl extends StatelessWidget {
   final bool small;
   @override
   Widget build(BuildContext context) {
+    Live.watch(context);
     final v = app.muted ? 0.0 : app.volume, cs = Theme.of(context).colorScheme;
     final icon = v == 0 ? Icons.volume_off : (v < 50 ? Icons.volume_down : Icons.volume_up);
     Widget slider(double width) => SizedBox(
@@ -495,6 +514,7 @@ class TracksButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Live.watch(context);
     if (!engine.hasMedia || (engine.isVideo != true && engine.player.state.tracks.audio.length <= 3)) return const SizedBox();
     final s = engine.player.state;
     final audio = s.tracks.audio.where((t) => t.id != 'auto' && t.id != 'no').toList();
@@ -534,6 +554,7 @@ class MoreButton extends StatelessWidget {
   const MoreButton({super.key});
   @override
   Widget build(BuildContext context) {
+    Live.watch(context);
     final film = engine.isVideo == true, has = engine.hasMedia;
     MenuItemButton item(IconData i, String key, VoidCallback? f, {bool on = false, String? keys}) => MenuItemButton(
           leadingIcon: Icon(i, size: 20, color: on ? Theme.of(context).colorScheme.primary : null),

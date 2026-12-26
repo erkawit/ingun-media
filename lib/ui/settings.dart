@@ -7,6 +7,7 @@ import '../i18n.dart';
 import '../native.dart';
 import '../state.dart';
 import 'equalizer.dart' show CheckRow;
+import 'live.dart';
 import 'theme.dart';
 
 /// Must match pubspec.yaml; a test compares them.
@@ -48,6 +49,7 @@ class _SettingsViewState extends State<SettingsView> with WidgetsBindingObserver
 
   @override
   Widget build(BuildContext context) {
+    Live.watch(context);
     final cs = Theme.of(context).colorScheme;
     Widget head(String t) => Padding(padding: const EdgeInsets.only(top: 22, bottom: 8), child: Text(t, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)));
     Widget line(String title, Widget end) => Padding(

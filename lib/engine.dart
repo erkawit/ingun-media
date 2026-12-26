@@ -72,6 +72,8 @@ class Engine extends ChangeNotifier {
 
   Future<void> _start() async {
     await set('volume-max', '1000');
+    // Development machines often have no sound card.
+    if (Platform.isLinux && Platform.environment['INGUN_AO'] != null) await set('ao', Platform.environment['INGUN_AO']!);
     // Pictures inside music files are shown like a film of one frame.
     await set('audio-display', 'embedded-first');
     await set('audio-pitch-correction', app.keepPitch ? 'yes' : 'no');

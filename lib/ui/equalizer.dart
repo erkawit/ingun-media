@@ -10,13 +10,16 @@ import '../engine.dart';
 import '../i18n.dart';
 import '../native.dart';
 import '../state.dart';
+import 'live.dart';
 import 'theme.dart';
 
 String hz(double f) => f >= 1000 ? '${(f / 1000).toStringAsFixed(f % 1000 == 0 ? 0 : (f % 100 == 0 ? 1 : 2))}k' : (f % 1 == 0 || f >= 100 ? f.toStringAsFixed(0) : f.toStringAsFixed(1));
 String db(double g) => '${g > 0.04 ? '+' : ''}${(g.abs() < 0.05 ? 0.0 : g).toStringAsFixed(1)}';
 
-/// Changes the sound, and lets it be heard, drawn and saved.
-void _set(void Function(Sound s) f, {bool byHand = true}) {
+/// Changes the sound, and lets it be heard, drawn and saved. Moving anything
+/// also switches the equalizer on: a slider that does nothing looks broken.
+void _set(void Function(Sound s) f, {bool byHand = true, bool wake = true}) {
+  if (wake) app.sound.on = true;
   f(app.sound);
   if (byHand) app.sound.preset = '';
   engine.applySound();
@@ -34,6 +37,7 @@ class _EqualizerViewState extends State<EqualizerView> {
 
   @override
   Widget build(BuildContext context) {
+    Live.watch(context);
     final s = app.sound, cs = Theme.of(context).colorScheme;
     if (_picked >= s.free.length) _picked = max(0, s.free.length - 1);
     return Sheet(
@@ -42,7 +46,6 @@ class _EqualizerViewState extends State<EqualizerView> {
         return ListView(padding: EdgeInsets.all(wide ? 20 : 14), children: [
           _top(context, wide),
           const SizedBox(height: 14),
-          // Off means "not heard", not "locked": setting it up in silence is fine.
           AnimatedOpacity(
             duration: const Duration(milliseconds: 150),
             opacity: s.on ? 1 : 0.55,
@@ -68,7 +71,7 @@ class _EqualizerViewState extends State<EqualizerView> {
     final s = app.sound;
     return Wrap(spacing: 12, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
       Row(mainAxisSize: MainAxisSize.min, children: [
-        Semantics(label: tr('equalizer'), child: Switch(value: s.on, onChanged: (v) => _set((s) => s.on = v, byHand: false))),
+        Semantics(label: tr('equalizer'), child: Switch(value: s.on, onChanged: (v) => _set((s) => s.on = v, byHand: false, wake: false))),
         const SizedBox(width: 8),
         Text(tr('equalizer'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
       ]),
@@ -82,7 +85,7 @@ class _EqualizerViewState extends State<EqualizerView> {
         selected: {s.mode},
         onSelectionChanged: (m) {
           final name = s.preset;
-          _set((s) => s.mode = m.first, byHand: false);
+          _set((s) => s.mode = m.first, byHand: false, wake: false);
           if (presets.containsKey(name) && m.first != EqMode.free) _use(name);
         },
       ),
@@ -105,7 +108,6 @@ class _EqualizerViewState extends State<EqualizerView> {
   void _use(String name) => _set((s) {
         final ten = presets[name]!;
         s.preset = name;
-        if (name != 'flat') s.on = true;
         switch (s.mode) {
           case EqMode.ten:
             s.ten = presetFor(EqMode.ten, ten);
@@ -114,11 +116,10 @@ class _EqualizerViewState extends State<EqualizerView> {
           case EqMode.free:
             s.free = [for (final (i, f) in freq10.indexed) Band(f, gain: ten[i], q: q10)];
         }
-      }, byHand: false);
+      }, byHand: false, wake: name != 'flat');
 
   void _useMine(SavedPreset x) => _set((s) {
         s
-          ..on = true
           ..mode = x.mode
           ..preamp = x.preamp
           ..preset = '=${x.name}';
@@ -299,7 +300,7 @@ class _EqualizerViewState extends State<EqualizerView> {
         title: tr('autoLevel'),
         info: s.on && s.autoLevel ? tr('autoLevelNow', [db(s.gain(engine.sampleRate) - s.preamp)]) : tr('autoLevelInfo'),
         value: s.autoLevel,
-        onChanged: (v) => _set((s) => s.autoLevel = v, byHand: false),
+        onChanged: (v) => _set((s) => s.autoLevel = v, byHand: false, wake: false),
       ),
     ]);
   }
@@ -332,6 +333,7 @@ class EffectsView extends StatelessWidget {
   const EffectsView({super.key});
   @override
   Widget build(BuildContext context) {
+    Live.watch(context);
     final s = app.sound;
     final tone = engine.can('bass') && engine.can('treble'), room = engine.can('pan');
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

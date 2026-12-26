@@ -12,6 +12,7 @@ import 'equalizer.dart';
 import 'library.dart';
 import 'player.dart';
 import 'settings.dart';
+import 'live.dart';
 import 'theme.dart';
 
 enum Place { player, library, equalizer, settings, list }
@@ -84,7 +85,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         unawaited(engine.openOutside(p));
       }),
       engine.errors.stream.listen((e) {
-        if (mounted && e.startsWith('Failed')) say(context, tr('cannotOpen'));
+        if (!e.startsWith('Failed')) return;
+        // In a longer queue the next one plays on.
+        if (engine.queue.length == 1) unawaited(engine.clear());
+        if (mounted) say(context, tr('cannotOpen'));
       }),
     ]);
     unawaited(app.scan());
@@ -264,7 +268,9 @@ class _Mini extends StatelessWidget {
   const _Mini();
   @override
   Widget build(BuildContext context) {
-    final x = engine.current!;
+    Live.watch(context);
+    final x = engine.current;
+    if (x == null) return const SizedBox();
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Sheet(
@@ -294,7 +300,9 @@ void showQueueSheet(BuildContext context) => unawaited(showModalBottomSheet<void
 class _Rail extends StatelessWidget {
   const _Rail();
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) {
+    Live.watch(context);
+    return SizedBox(
         width: 56,
         child: Column(children: [
           const SizedBox(height: 8),
@@ -305,12 +313,14 @@ class _Rail extends StatelessWidget {
           for (final (p, icon, _, key) in _places) Tool(icon, tr(key), () => home.go(p), on: home.place == p),
         ]),
       );
+  }
 }
 
 class Sidebar extends StatelessWidget {
   const Sidebar({super.key});
   @override
   Widget build(BuildContext context) {
+    Live.watch(context);
     final cs = Theme.of(context).colorScheme;
     Widget row(IconData i, String text, bool on, VoidCallback f, {Widget? end}) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
@@ -339,8 +349,9 @@ class Sidebar extends StatelessWidget {
               height: 32, child: Row(children: [Expanded(child: Text(t, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant))), ?end])),
         );
     return Column(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 6, 6),
+      Container(
+        height: 56,
+        padding: const EdgeInsets.fromLTRB(16, 4, 6, 0),
         child: Row(children: [
           Image.asset('assets/icon.png', width: 30, height: 30, filterQuality: FilterQuality.medium),
           const SizedBox(width: 10),

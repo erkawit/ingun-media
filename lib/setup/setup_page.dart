@@ -293,7 +293,7 @@ class _SetupPageState extends State<SetupPage> with SingleTickerProviderStateMix
           style: FilledButton.styleFrom(
             minimumSize: const Size(150, 48),
             padding: const EdgeInsets.symmetric(horizontal: 26),
-            textStyle: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600),
+            textStyle: const TextStyle(fontFamily: 'Anuphan', fontSize: 15.5, fontWeight: FontWeight.w600),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
           child: Text(text),

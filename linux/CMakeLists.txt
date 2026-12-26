@@ -72,6 +72,8 @@ set_target_properties(${BINARY_NAME}
 
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
+# The system's libmpv is used: Linux is for development only.
+set(MEDIA_KIT_LIBS_AVAILABLE ON)
 include(flutter/generated_plugins.cmake)
 
 

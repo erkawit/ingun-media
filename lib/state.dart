@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' show min;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -13,6 +14,7 @@ import 'formats.dart';
 import 'i18n.dart';
 import 'lists.dart';
 import 'native.dart';
+import 'tags.dart';
 
 late AppState app;
 
@@ -165,6 +167,27 @@ class AppState extends ChangeNotifier {
       scanning = false;
       notifyListeners();
     }
+    await _readTags();
+  }
+
+  /// Grows when names or artists of files become known.
+  int known = 0;
+
+  bool _reading = false;
+  Future<void> _readTags() async {
+    if (_reading) return;
+    _reading = true;
+    try {
+      final todo = [for (final f in library) if (f.audio && !isUrl(f.path) && !about.containsKey(f.path)) f.path];
+      for (var i = 0; i < todo.length && i < _mostKnown; i += 200) {
+        final got = await compute(readTags, todo.sublist(i, min(i + 200, todo.length)));
+        got.forEach((path, t) => about.putIfAbsent(path, () => About(title: t[0], artist: t[1], album: t[2])));
+        known++;
+        touch();
+      }
+    } finally {
+      _reading = false;
+    }
   }
 
   void addFolder(String path) {
@@ -196,10 +219,12 @@ class AppState extends ChangeNotifier {
     return p.basenameWithoutExtension(path);
   }
 
+  static const _mostKnown = 30000;
   void learn(String path, About a) {
-    about.remove(path);
+    final old = about.remove(path);
+    if (old?.title != a.title || old?.artist != a.artist) known++;
     about[path] = a;
-    while (about.length > 5000) {
+    while (about.length > _mostKnown) {
       about.remove(about.keys.first);
     }
     touch();

@@ -1,0 +1,67 @@
+import java.nio.file.Files
+import java.security.MessageDigest
+
+group 'com.alexmercerind.media_kit_libs_android_video'
+version '1.0'
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.13.0'
+    }
+}
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: 'com.android.library'
+
+android {
+    // Conditional for compatibility with AGP <4.2.
+    if (project.android.hasProperty("namespace")) {
+        namespace 'com.alexmercerind.media_kit_libs_android_video'
+    }
+
+    compileSdkVersion 36
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    defaultConfig {
+        minSdkVersion 24
+    }
+
+    dependencies {
+        implementation fileTree(dir: "$buildDir/output", include: "*.jar")
+    }
+}
+
+// IngUn Media: the "full" build, which knows every file type, instead of the
+// default one. Each file is checked before it is used.
+def release = 'https://github.com/media-kit/libmpv-android-video-build/releases/download/v1.1.6'
+def engine = [
+    'full-arm64-v8a.jar'  : 'c18ca907e113f604bcf259e084daa4f6d603fae190f2ac2107b550556b9ac8a4',
+    'full-armeabi-v7a.jar': 'b844eace0a1dde8d02a8e33dbdf6eedca24728f04c0cc164a0b881d65a2e88a1',
+    'full-x86_64.jar'     : 'fe30283a5397125fa4756e22bc7917c7a6c59cf18fd8ecad4e8a8c31d8ce0d16',
+]
+def sha = { File f -> MessageDigest.getInstance('SHA-256').digest(Files.readAllBytes(f.toPath())).encodeHex().toString() }
+file("$buildDir/output").mkdirs()
+engine.each { name, sum ->
+    def f = file("$buildDir/output/$name")
+    if (f.exists() && sha(f) == sum) return
+    new URI("$release/$name").toURL().withInputStream { i -> f.withOutputStream { o -> o << i } }
+    if (sha(f) != sum) {
+        f.delete()
+        throw new GradleException("$name is not the file expected")
+    }
+}

@@ -46,6 +46,11 @@ ThemeData buildTheme(Brightness b) {
       indicatorColor: cs.primary.withValues(alpha: 0.16),
       height: 64,
     ),
+    switchTheme: SwitchThemeData(
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? cs.onPrimary : (dark ? cs.onSurfaceVariant : Colors.white)),
+      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? cs.primary : (dark ? cs.surfaceContainerHighest : const Color(0xFFCBC4D2))),
+    ),
     sliderTheme: SliderThemeData(
       trackHeight: 4,
       activeTrackColor: cs.primary,
@@ -54,7 +59,7 @@ ThemeData buildTheme(Brightness b) {
       overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
-    segmentedButtonTheme: SegmentedButtonThemeData(style: SegmentedButton.styleFrom(shape: round, visualDensity: VisualDensity.compact)),
+    segmentedButtonTheme: SegmentedButtonThemeData(style: SegmentedButton.styleFrom(shape: round, side: BorderSide(color: cs.outlineVariant), selectedBackgroundColor: cs.primary.withValues(alpha: 0.16), selectedForegroundColor: cs.primary, visualDensity: VisualDensity.compact)),
     filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(shape: round, minimumSize: const Size(0, 44))),
     outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(shape: round, minimumSize: const Size(0, 44), side: BorderSide(color: cs.outlineVariant))),
