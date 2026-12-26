@@ -9,12 +9,14 @@ import '../formats.dart';
 import '../i18n.dart';
 import '../native.dart';
 import '../state.dart';
+import '../updates.dart';
 import 'equalizer.dart';
 import 'library.dart';
 import 'player.dart';
 import 'settings.dart';
 import 'live.dart';
 import 'theme.dart';
+import 'update.dart';
 
 enum Place { player, library, equalizer, settings, list }
 
@@ -195,7 +197,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: Listenable.merge([app, engine, home, Native.hovering, Native.small]),
+        listenable: Listenable.merge([app, engine, home, updates, Native.hovering, Native.small]),
         builder: (context, _) {
           final size = MediaQuery.sizeOf(context);
           final film = engine.isVideo == true && engine.hasMedia;
@@ -284,7 +286,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Widget _bottom() => NavigationBar(
         selectedIndex: home.place == Place.list ? 1 : home.place.index,
         onDestinationSelected: (i) => home.go(Place.values[i]),
-        destinations: [for (final (p, icon, on, key) in _places) NavigationDestination(key: ValueKey(p), icon: Icon(icon), selectedIcon: Icon(on), label: tr(key))],
+        destinations: [for (final (p, icon, on, key) in _places) NavigationDestination(key: ValueKey(p), icon: Badge(isLabelVisible: p == Place.settings && updateLabel() != null, smallSize: 8, child: Icon(icon)), selectedIcon: Icon(on), label: tr(key))],
       );
 }
 
@@ -349,6 +351,7 @@ class _Rail extends StatelessWidget {
             app.touch();
           }),
           for (final (p, icon, _, key) in _places) Tool(icon, tr(key), () => home.go(p), on: home.place == p),
+          if (updateLabel() case final text?) Tool(Icons.system_update_alt, text, () => unawaited(showUpdate(context)), on: true),
         ]),
       );
   }
@@ -418,6 +421,7 @@ class Sidebar extends StatelessWidget {
       ),
       const Divider(),
       const SizedBox(height: 4),
+      if (updateLabel() case final text?) row(Icons.system_update_alt, text, true, () => unawaited(showUpdate(context))),
       row(Icons.settings_outlined, tr('settings'), home.place == Place.settings, () => home.go(Place.settings)),
       const SizedBox(height: 4),
     ]);

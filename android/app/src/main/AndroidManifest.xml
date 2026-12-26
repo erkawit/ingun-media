@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- Internet streams. Nothing about the person is ever sent. -->
+    <!-- Internet streams, and new versions of the app. Nothing about the person is ever sent. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- New versions of this app. Android still asks before each one. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <!-- Plugins ask for this one; the app has no use for it. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove"/>
     <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
@@ -67,6 +69,11 @@
         <provider
             android:name=".Sample"
             android:authorities="${applicationId}.sample"
+            android:exported="false"
+            android:grantUriPermissions="true"/>
+        <provider
+            android:name=".NewVersion"
+            android:authorities="${applicationId}.update"
             android:exported="false"
             android:grantUriPermissions="true"/>
         <meta-data android:name="flutterEmbedding" android:value="2"/>

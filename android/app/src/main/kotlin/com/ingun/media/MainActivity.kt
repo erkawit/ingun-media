@@ -70,7 +70,7 @@ class MainActivity : FlutterActivity() {
         if (i?.action != Intent.ACTION_VIEW || i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val uri = i.data ?: return
         // Our own sample, which only served to choose the default app.
-        if (uri.authority == Sample.authority(this)) return
+        if (uri.authority == Sample.authority(this) || uri.authority == NewVersion.authority(this)) return
         val path = (if (uri.scheme == "file") uri.path else uri.toString()) ?: return
         // Files of this app are nobody else's to point at.
         if (uri.scheme == "file" && inside(path)) return
@@ -135,6 +135,7 @@ class MainActivity : FlutterActivity() {
                 if (u.scheme == "https") start(Intent(Intent.ACTION_VIEW, u))
                 result.success(null)
             }
+            "installApk" -> result.success(installApk(text("path")))
             "isDefault" -> result.success(opener(text("kind")) == packageName)
             "defaultNow" -> result.success(otherDefault(text("kind"))?.let { packageManager.getApplicationLabel(packageManager.getApplicationInfo(it, 0)).toString() })
             "makeDefault" -> result.success(makeDefault(text("kind")))
@@ -184,6 +185,12 @@ class MainActivity : FlutterActivity() {
         true
     } catch (_: ActivityNotFoundException) {
         false
+    }
+
+    /** Hands a downloaded version of this app to the system's installer, which asks the person. */
+    private fun installApk(path: String): Boolean {
+        val uri = NewVersion.uri(this, File(path)) ?: return false
+        return start(Intent(Intent.ACTION_VIEW).setDataAndType(uri, NewVersion.TYPE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
     }
 
     // Files and folders

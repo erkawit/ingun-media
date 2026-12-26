@@ -111,6 +111,31 @@ for look in light dark; do
   tap 'แท็บที่ 3'; shot web-equalizer-$look 3
   play video/media/$FILM video/x-matroska; shot web-film-$look 10
 done
+# Where the app asks for new versions.
+updates() {
+  adb root; sleep 3; adb wait-for-device
+  adb shell am force-stop $P
+  adb shell "D=/data/data/$P/files; mkdir -p \$D/updates; echo '$1' > \$D/updates/state.json; chown -R \$(stat -c %u:%g \$D) \$D/updates; restorecon -R \$D"
+  adb unroot; sleep 3; adb wait-for-device
+}
+# The app updates itself: "Later" at first, then "Install now" when it opens again.
+cp test.apk IngUn-Media.apk
+adb shell appops set $P REQUEST_INSTALL_PACKAGES allow
+python3 tool/ci/releases.py 8123 IngUn-Media.apk & SERVER=$!
+installed() { adb shell dumpsys package $P | grep -m1 lastUpdateTime; }
+updates '{"source":"http://10.0.2.2:8123"}'; OLD=$(installed)
+adb shell am start -W -n $P/.MainActivity; sleep 8
+tap --see 'มีเวอร์ชันใหม่ 9.9.9'; tap --see 'อีกบรรทัดหนึ่ง'; shot 10-update-found
+tap 'อัปเดตเลย'; shot 10-update-downloading 1
+sleep 15; tap --see 'พร้อมติดตั้งแล้ว'; shot 10-update-ready
+tap --last ภายหลัง
+adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; sleep 8
+tap --see 'พร้อมติดตั้งแล้ว'; shot 10-update-asks-again
+tap --last ติดตั้งทันที; shot 10-update-android 5
+tap Update; sleep 15; shot 10-update-done
+[ "$(installed)" != "$OLD" ]
+tap Open; sleep 6; tap --see 9.9.9; shot 10-update-opened
+kill $SERVER
 adb logcat -d > shots/full-log.txt
 grep 'Sound filters: .*bass treble dynaudnorm acompressor crossfeed pan' shots/full-log.txt || fail "The engine lacks sound filters"
 ! grep -E "FATAL EXCEPTION|EXCEPTION CAUGHT|Unhandled Exception" shots/full-log.txt

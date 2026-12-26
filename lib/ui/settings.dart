@@ -9,6 +9,7 @@ import '../state.dart';
 import 'equalizer.dart' show CheckRow;
 import 'live.dart';
 import 'theme.dart';
+import 'update.dart';
 
 /// Must match pubspec.yaml; a test compares them.
 const appVersion = '1.0.1';
@@ -198,6 +199,7 @@ class _SettingsViewState extends State<SettingsView> with WidgetsBindingObserver
                   child: Text(tr('licenses')),
                 ),
               ]),
+              const UpdateSettings(),
             ]),
           ),
         ),

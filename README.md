@@ -5,7 +5,7 @@
 
 A light music and video player for Windows, Mac and Android. It plays nearly every format by itself, with a graphic
 equalizer of 10 or 31 bands, a parametric one of up to 20, playlists, subtitles, 12 languages, and light and dark looks.
-It sends nothing about the person anywhere.
+It sends nothing about the person anywhere; to look for new versions it asks GitHub, which can be switched off.
 
 ## Where things are
 
@@ -15,6 +15,7 @@ It sends nothing about the person anywhere.
 | `lib/dsp.dart` | Equalizer and effects: the maths and the filters given to the engine |
 | `lib/state.dart`, `lib/lists.dart`, `lib/tags.dart` | Settings, library, playlists, names inside music files |
 | `lib/ui/`, `lib/texts.dart` | Screens, and their texts in 12 languages |
+| `lib/update.dart`, `lib/updates.dart` | New versions: found, downloaded, checked and installed from inside the app, with the story from `CHANGELOG*.md` |
 | `lib/setup/` | The installer that shows the program around while it installs |
 | `lib/native.dart` | What only the system can do. Its other halves: `windows/runner`, `macos/Runner`, `android/app/src/main/kotlin` |
 | `installer/` | Setup program for Windows, disk image and package for the Mac |

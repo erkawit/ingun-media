@@ -20,6 +20,7 @@ dependencies:
     path: third_party/media_kit_libs_macos_video
   media_kit_libs_windows_video:
     path: third_party/media_kit_libs_windows_video
+  crypto: ^3.0.6
   path: ^1.9.1
   path_provider: ^2.1.7
   ffi: ^2.2.0

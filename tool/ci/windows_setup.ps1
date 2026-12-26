@@ -54,6 +54,8 @@ if ($running.HasExited) { Fail 'The changed copy did not start' }
 Setup 'setup-over-same' 1
 if (-not $running.HasExited) { Fail 'The changed copy is still open' }
 
+& $PSScriptRoot\windows_update.ps1
+
 # Offered for music and videos, and gone again after uninstalling.
 $app = "$env:LOCALAPPDATA\Programs\IngUn Media\IngUnMedia.exe"
 $with = 'HKCU:\Software\Classes\.mkv\OpenWithProgids'

@@ -19,6 +19,9 @@ class Native {
 
   /// Files another program asked for; ones that come early wait for the window.
   static final openRequests = StreamController<List<String>>();
+
+  /// The app was started with files to play.
+  static bool askedEarly = false;
   static final _drops = StreamController<List<String>>.broadcast();
   static Stream<List<String>> get drops => _drops.stream;
 
@@ -63,7 +66,9 @@ class Native {
     });
     // What the app was started with may have come before anyone listened.
     final early = await _call<List<dynamic>>('ready');
-    if (early != null && early.isNotEmpty) openRequests.add(early.cast<String>());
+    if (early == null || early.isEmpty) return;
+    askedEarly = true;
+    openRequests.add(early.cast<String>());
   }
 
   static Future<T?> _call<T>(String m, [Map<String, Object?>? a]) async {
@@ -145,6 +150,9 @@ class Native {
   /// Shows the file in File Explorer or Finder.
   static Future<void> reveal(String path) => _call('reveal', {'path': path});
   static Future<void> openUrl(String url) => _call('openUrl', {'url': url});
+
+  /// Android: opens the system's installer for a downloaded version of this app.
+  static Future<bool> installApk(String path) async => await _call<bool>('installApk', {'path': path}) ?? false;
 
   /// Android: the small window that stays over other apps.
   static Future<bool> pictureInPicture(int width, int height) async => await _call<bool>('pip', {'width': width, 'height': height}) ?? false;
