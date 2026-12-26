@@ -208,7 +208,9 @@ class _EqualizerViewState extends State<EqualizerView> {
   Widget _sliders(BuildContext context, double width) {
     final s = app.sound, many = s.mode == EqMode.thirtyOne;
     final freqs = many ? freq31 : freq10, gains = many ? s.thirtyOne : s.ten;
-    final each = max(many ? 30.0 : 34.0, width / freqs.length);
+    // On a computer all 31 fit side by side, with every second one named.
+    final tight = many && width >= 640 && width / 31 < 30;
+    final each = tight ? width / 31 : max(many ? 30.0 : 34.0, width / freqs.length);
     return SizedBox(
       height: 232,
       child: _SideScroll(
@@ -217,7 +219,7 @@ class _EqualizerViewState extends State<EqualizerView> {
             SizedBox(
               width: each,
               child: BandSlider(
-                label: hz(f),
+                label: tight && i.isOdd ? '' : hz(f),
                 name: '${hz(f)} Hz',
                 value: gains[i],
                 compact: each < 34,
@@ -325,6 +327,7 @@ class _SideScrollState extends State<_SideScroll> {
   @override
   Widget build(BuildContext context) => Scrollbar(
         controller: _c,
+        thumbVisibility: true,
         child: SingleChildScrollView(controller: _c, scrollDirection: Axis.horizontal, padding: const EdgeInsets.only(bottom: 8), child: SizedBox(height: 224, child: widget.child)),
       );
 }
@@ -472,7 +475,7 @@ class _BandSliderState extends State<BandSlider> {
                 );
               }),
             ),
-            SizedBox(height: 18, child: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.label, style: small))),
+            SizedBox(height: 18, child: OverflowBox(maxWidth: 48, child: Text(widget.label, maxLines: 1, style: small))),
           ]),
         ),
       ),
