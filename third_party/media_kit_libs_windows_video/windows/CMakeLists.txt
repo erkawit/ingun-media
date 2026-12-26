@@ -37,6 +37,9 @@ function(unpack archive sum to)
 endfunction()
 
 unpack("${CMAKE_CURRENT_SOURCE_DIR}/libmpv.7z" "8732b8b0ec52c078d4238c667eef69c346365f7a8f5b187f0280c8ae149293c4" "${LIBMPV_SRC}")
+# media_kit_video looks for the headers without their folder.
+file(GLOB MPV_HEADERS "${LIBMPV_SRC}/include/mpv/*.h")
+file(COPY ${MPV_HEADERS} DESTINATION "${LIBMPV_SRC}/include")
 
 set(ANGLE_SUM "cc5911bb15d596fd5a2b362613ad35b7093b427117269a7359054a65746a5f9a")
 if(NOT EXISTS "${CMAKE_BINARY_DIR}/ANGLE.7z")
