@@ -1,0 +1,9 @@
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_metal_impeller.mm(53)] Using the Impeller rendering backend (MetalSDF).
+2026-12-26 10:00:37.804 IngUn Media[51476:130549] VideoOutput: enableHardwareAcceleration: false
+flutter: VideoOutput.Resize
+flutter: {id: 47287442976, handle: 47299037776, rect: {top: 0.0, height: 0.0, width: 0.0, left: 0.0}}
+flutter: NativeVideoController: Texture ID: 47287442976
+flutter: Sound filters: equalizer lowshelf highshelf lowpass highpass bass treble dynaudnorm acompressor crossfeed pan
+2026-12-26 10:00:47.429 IngUn Media[51476:130549] TextureSW: resize: 371.0x320.0
+flutter: VideoOutput.Resize
+flutter: {id: 47287442976, rect: {width: 371.0, height: 320.0, top: 0.0, left: 0.0}, handle: 47299037776}
