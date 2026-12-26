@@ -17,11 +17,11 @@ export PATH="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin:
 cat "$ANDROID_NDK_LATEST_HOME/source.properties"
 API=24
 for abi in arm64-v8a armeabi-v7a x86_64; do
-  extra=()
+  extra=() assasm=enabled
   case $abi in
     arm64-v8a) triple=aarch64-linux-android; family=aarch64; cpu=armv8-a ;;
     armeabi-v7a) triple=armv7a-linux-androideabi; family=arm; cpu=armv7-a; extra=(--enable-neon) ;;
-    x86_64) triple=x86_64-linux-android; family=x86_64; cpu=x86-64; extra=(--x86asmexe=nasm) ;;
+    x86_64) triple=x86_64-linux-android; family=x86_64; cpu=x86-64; extra=(--x86asmexe=nasm) assasm=disabled ;; # libass knows no assembler for it
   esac
   P=$R/out/$abi; B=$R/build/$abi; mkdir -p "$P" "$B"
   export PKG_CONFIG_LIBDIR=$P/lib/pkgconfig
@@ -43,7 +43,7 @@ X
   M freetype -Dharfbuzz=disabled -Dpng=disabled -Dbzip2=disabled -Dbrotli=disabled -Dzlib=internal
   M fribidi -Ddocs=false -Dbin=false -Dtests=false
   M harfbuzz -Dtests=disabled -Ddocs=disabled -Dglib=disabled -Dgobject=disabled -Dcairo=disabled -Dicu=disabled -Dutilities=disabled -Dfreetype=enabled
-  M libass -Dfontconfig=disabled -Drequire-system-font-provider=false -Dlibunibreak=disabled
+  M libass -Dfontconfig=disabled -Drequire-system-font-provider=false -Dlibunibreak=disabled -Dasm=$assasm
   M dav1d -Denable_tools=false -Denable_tests=false
   rm -rf "$B/mbedtls"; cp -r mbedtls "$B/mbedtls"
   make -C "$B/mbedtls" -j"$(nproc)" lib CC=$triple$API-clang AR=llvm-ar CFLAGS='-O2 -fPIC -ffunction-sections' > "$B/mbedtls.log"

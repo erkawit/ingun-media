@@ -97,7 +97,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       Native.fullscreenNow.stream.listen((on) => unawaited(home.setFull(on))),
       engine.errors.stream.listen((_) {
         // In a longer queue the next one plays on.
-        if (engine.queue.length == 1) unawaited(engine.clear());
+        if (engine.queue.length == 1) {
+          app.recent.remove(engine.current);
+          unawaited(engine.clear());
+        }
         if (mounted) say(context, tr('cannotOpen'));
       }),
     ]);
