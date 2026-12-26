@@ -1,0 +1,502 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+import 'package:media_kit/media_kit.dart';
+import 'package:media_kit_video/media_kit_video.dart';
+import 'package:path/path.dart' as p;
+
+import 'dsp.dart';
+import 'formats.dart';
+import 'lists.dart';
+import 'native.dart';
+import 'state.dart';
+
+late Engine engine;
+
+enum Repeat { off, all, one }
+
+class Chapter {
+  const Chapter(this.title, this.at);
+  final String title;
+  final Duration at;
+}
+
+/// Plays things: the queue, the sound filters and the picture. Everything goes
+/// through libmpv, which brings FFmpeg's decoders along.
+class Engine extends ChangeNotifier {
+  Engine() {
+    player = Player(
+      configuration: const PlayerConfiguration(
+        title: 'IngUn Media',
+        bufferSize: 48 * 1024 * 1024,
+        protocolWhitelist: [
+          'udp', 'rtp', 'rtmp', 'rtmps', 'rtsp', 'tcp', 'tls', 'data', 'file', 'fd', 'http', 'https', 'httpproxy', 'crypto', 'ftp', 'hls', 'srt', 'mms', 'mmsh', //
+        ],
+      ),
+    );
+    picture = VideoController(player, configuration: VideoControllerConfiguration(enableHardwareAcceleration: app.hardware));
+    final s = player.stream;
+    _subs.addAll([
+      s.playlist.listen(_onQueue),
+      s.playing.listen((_) => _changed()),
+      s.completed.listen((_) => _changed()),
+      s.tracks.listen((_) => unawaited(_look())),
+      s.track.listen((_) => _changed()),
+      s.duration.listen((_) => _changed()),
+      s.audioParams.listen((a) {
+        final rate = (a.sampleRate ?? 48000).toDouble(), channels = a.channelCount ?? 2;
+        if (rate == _rate && channels == _channels) return;
+        _rate = rate;
+        _channels = channels;
+        applySound();
+      }),
+      s.position.listen(_onPosition),
+      s.error.listen((e) => errors.add(e)),
+      Native.buttons.listen(_onButton),
+    ]);
+    ready = _start();
+  }
+
+  late final Player player;
+  late final VideoController picture;
+  late final Future<void> ready;
+  final _subs = <StreamSubscription<void>>[];
+  final errors = StreamController<String>.broadcast();
+  NativePlayer get _mpv => player.platform as NativePlayer;
+
+  Future<void> set(String name, String value) => _mpv.setProperty(name, value);
+  Future<String> get(String name) => _mpv.getProperty(name);
+  Future<void> command(List<String> args) => _mpv.command(args);
+
+  Future<void> _start() async {
+    await set('volume-max', '1000');
+    // Pictures inside music files are shown like a film of one frame.
+    await set('audio-display', 'embedded-first');
+    await set('audio-pitch-correction', app.keepPitch ? 'yes' : 'no');
+    await set('gapless-audio', 'weak');
+    await set('sub-auto', 'fuzzy');
+    await set('audio-client-name', 'IngUn Media');
+    // The engine is built with different filters on each system.
+    for (final f in const ['equalizer', 'lowshelf', 'highshelf', 'lowpass', 'highpass', 'bass', 'treble', 'dynaudnorm', 'acompressor', 'crossfeed', 'pan']) {
+      await set('af', '@probe:$f');
+      if ((await get('af')).contains('@probe:$f')) _filters.add(f);
+      await set('af', '');
+    }
+    _probed = true;
+    applySound();
+    notifyListeners();
+  }
+
+  // ---- the queue
+
+  List<Media> get queue => player.state.playlist.medias;
+  int get index => player.state.playlist.index;
+  static String pathOf(Media m) => m.extras?['path'] as String? ?? m.uri;
+  String? get current => queue.isEmpty || index < 0 || index >= queue.length ? null : pathOf(queue[index]);
+  bool get playing => player.state.playing;
+  bool get hasMedia => current != null;
+
+  Media _media(String path) {
+    final at = app.resume ? app.positions[path] : null;
+    return Media(path, extras: {'path': path}, start: at == null ? null : Duration(milliseconds: at));
+  }
+
+  /// Plays [paths] instead of what was in the queue.
+  Future<void> open(List<String> paths, {int at = 0, bool play = true}) async {
+    paths = [for (final x in paths) if (mayOpen(x)) x];
+    if (paths.isEmpty) return;
+    _keepPosition();
+    _last = null;
+    await ready;
+    await player.open(Playlist([for (final x in paths) _media(x)], index: at.clamp(0, paths.length - 1)), play: play);
+    if (_shuffle) await player.setShuffle(true);
+    _changed();
+  }
+
+  /// Opens files, folders and lists that came from outside. One file alone
+  /// brings the others of its folder along, as people expect of a player.
+  Future<void> openOutside(List<String> from) async {
+    var paths = await compute(expand, from);
+    var at = 0;
+    if (paths.length == 1 && from.length == 1 && !isUrl(from.single) && mediaExt.contains(extOf(from.single))) {
+      final one = from.single, audio = isAudioName(one);
+      final all = await compute(_beside, one);
+      final same = [for (final x in all) if (isAudioName(x) == audio) x];
+      final i = same.indexOf(one);
+      if (i >= 0) {
+        paths = same;
+        at = i;
+      }
+    }
+    await open(paths, at: at);
+  }
+
+  static List<String> _beside(String path) {
+    try {
+      return [
+        for (final f in Directory(p.dirname(path)).listSync(followLinks: false))
+          if (f is File && mediaExt.contains(extOf(f.path))) f.path
+      ]..sort(natural);
+    } on FileSystemException {
+      return const [];
+    }
+  }
+
+  Future<void> add(List<String> from, {bool next = false}) async {
+    final paths = await compute(expand, from);
+    if (!hasMedia) return open(paths);
+    var to = index + 1;
+    for (final x in paths) {
+      await player.add(_media(x));
+      if (next) await player.move(queue.length - 1, to++);
+    }
+    _changed();
+  }
+
+  Future<void> removeAt(int i) async {
+    if (queue.length == 1) return clear();
+    await player.remove(i);
+    _changed();
+  }
+
+  Future<void> clear() async {
+    _keepPosition();
+    _last = null;
+    await player.stop();
+    unawaited(Native.nowPlaying(null));
+    unawaited(Native.title(''));
+    _changed();
+  }
+
+  Future<void> toggle() => player.playOrPause();
+
+  Future<void> next() async {
+    if (index + 1 < queue.length) {
+      await player.next();
+    } else if (_repeat == Repeat.all) {
+      await player.jump(0);
+    }
+  }
+
+  Future<void> previous() async {
+    // As on every player: first back to the start, then to the one before.
+    if (player.state.position.inSeconds > 4 || index == 0) return player.seek(Duration.zero);
+    await player.previous();
+  }
+
+  Future<void> seekBy(int seconds) {
+    final to = player.state.position + Duration(seconds: seconds);
+    return player.seek(to < Duration.zero ? Duration.zero : (to > player.state.duration ? player.state.duration : to));
+  }
+
+  Repeat _repeat = Repeat.off;
+  Repeat get repeat => _repeat;
+  void cycleRepeat() {
+    _repeat = Repeat.values[(_repeat.index + 1) % 3];
+    unawaited(player.setPlaylistMode([PlaylistMode.none, PlaylistMode.loop, PlaylistMode.single][_repeat.index]));
+    notifyListeners();
+  }
+
+  bool _shuffle = false;
+  bool get shuffle => _shuffle;
+  void toggleShuffle() {
+    _shuffle = !_shuffle;
+    if (hasMedia) unawaited(player.setShuffle(_shuffle));
+    notifyListeners();
+  }
+
+  // ---- what is playing
+
+  /// Null while it is not known yet.
+  bool? isVideo;
+  bool hasCover = false;
+  List<Chapter> chapters = const [];
+  String? _last;
+
+  void _onQueue(Playlist _) {
+    final now = current;
+    if (now != null && now != _last) {
+      _last = now;
+      isVideo = null;
+      hasCover = false;
+      chapters = const [];
+      a = b = null;
+      app.remember(now);
+      // Values moved while the sound played are not in the engine's own list yet.
+      if (_loose) _full = true;
+      applySound();
+    }
+    _changed();
+  }
+
+  int _looking = 0;
+  Future<void> _look() async {
+    final path = current, turn = ++_looking;
+    if (path == null) return;
+    final n = int.tryParse(await get('track-list/count')) ?? 0;
+    var film = false, cover = false;
+    for (var i = 0; i < n; i++) {
+      if (await get('track-list/$i/type') != 'video') continue;
+      await get('track-list/$i/albumart') == 'yes' ? cover = true : film = true;
+    }
+    final chaptersFound = <Chapter>[];
+    final count = min(int.tryParse(await get('chapter-list/count')) ?? 0, 400);
+    for (var i = 0; i < count; i++) {
+      final at = double.tryParse(await get('chapter-list/$i/time')) ?? 0;
+      chaptersFound.add(Chapter(await get('chapter-list/$i/title'), Duration(milliseconds: (at * 1000).round())));
+    }
+    var title = await get('metadata/by-key/title');
+    if (title.isEmpty && isUrl(path)) title = await get('media-title');
+    if (title.isEmpty && path.startsWith('content://')) title = AppState.nameOf(await Native.nameOf(path) ?? '');
+    final about = About(
+      title: title, artist: await get('metadata/by-key/artist'), album: await get('metadata/by-key/album'), //
+      ms: player.state.duration.inMilliseconds,
+    );
+    if (turn != _looking || current != path || n == 0) return;
+    isVideo = film;
+    hasCover = cover;
+    chapters = chaptersFound;
+    app.learn(path, about);
+    _changed();
+  }
+
+  /// Lines about the file for the information window.
+  Future<List<(String, String)>> details() async {
+    Future<String> g(String k) => get(k);
+    final out = <(String, String)>[('file', current ?? ''), ('format', await g('file-format'))];
+    final v = await g('video-codec');
+    if (isVideo == true) {
+      out.add(('video', [v, '${await g('width')}×${await g('height')}', '${(double.tryParse(await g('container-fps')) ?? 0).toStringAsFixed(2)} fps'].join(' · ')));
+      final hw = await g('hwdec-current');
+      out.add(('decoder', hw.isEmpty || hw == 'no' ? 'CPU' : hw));
+    }
+    final a = player.state.audioParams, rate = double.tryParse(await g('audio-bitrate')) ?? 0;
+    final codec = await g('audio-codec');
+    if (codec.isNotEmpty) {
+      out.add(('audio', [codec, '${a.sampleRate ?? 0} Hz', '${a.channelCount ?? 0} ch', if (rate > 0) '${(rate / 1000).round()} kbps'].join(' · ')));
+    }
+    for (final k in ['title', 'artist', 'album', 'date', 'genre', 'track', 'composer']) {
+      final t = await g('metadata/by-key/$k');
+      if (t.isNotEmpty) out.add((k, t));
+    }
+    out.add(('engine', '${await g('mpv-version')}, FFmpeg ${await g('ffmpeg-version')}'));
+    return out;
+  }
+
+  int _saved = 0;
+  void _onPosition(Duration at) {
+    if (at.inSeconds == _saved) return;
+    _saved = at.inSeconds;
+    if (_saved % 5 == 0) _keepPosition();
+    if (_saved % 30 == 0) app.touch();
+    if (_sleepAt != null && DateTime.now().isAfter(_sleepAt!)) {
+      _sleepAt = null;
+      unawaited(player.pause());
+      notifyListeners();
+    }
+  }
+
+  void _keepPosition() {
+    final x = current;
+    if (x != null && x == _last && player.state.duration > Duration.zero) app.setPosition(x, player.state.position, player.state.duration);
+  }
+
+  void _onButton((String, double) e) {
+    final (name, at) = e;
+    unawaited(switch (name) {
+      'play' => player.play(),
+      'pause' => player.pause(),
+      'toggle' => toggle(),
+      'next' => next(),
+      'previous' => previous(),
+      'stop' => player.pause(),
+      'seek' => player.seek(Duration(milliseconds: (at * 1000).round())),
+      _ => Future<void>.value(),
+    });
+  }
+
+  String _told = '';
+  void _changed() {
+    notifyListeners();
+    final x = current;
+    if (x == null) return;
+    final title = app.titleOf(x), artist = app.about[x]?.artist ?? '';
+    final s = player.state;
+    final now = '$title|$artist|${s.playing}|${s.duration.inSeconds}';
+    if (now == _told) return;
+    _told = now;
+    unawaited(Native.title(title));
+    unawaited(Native.nowPlaying({
+      'title': title, 'artist': artist, 'album': app.about[x]?.album ?? '', 'playing': s.playing, //
+      'position': s.position.inMilliseconds / 1000, 'duration': s.duration.inMilliseconds / 1000, 'speed': s.rate, 'video': isVideo == true,
+    }));
+  }
+
+  // ---- sound
+
+  final _filters = <String>{};
+  bool _probed = false;
+  double _rate = 48000;
+  int _channels = 2;
+  double get sampleRate => _rate;
+  bool can(String filter) => _filters.contains(filter);
+
+  List<Step> _now = const [];
+  bool _working = false, _again = false;
+
+  /// Some values were changed in the running filters only.
+  bool _loose = false;
+  bool _full = false;
+
+  /// Brings the engine in line with the settings. Safe to call at any speed.
+  void applySound() {
+    if (!_probed) return;
+    if (_working) {
+      _again = true;
+      return;
+    }
+    _working = true;
+    unawaited(_applySound());
+  }
+
+  Future<void> _applySound() async {
+    try {
+      do {
+        _again = false;
+        final want = chain(app.sound, has: can, rate: _rate, channels: _channels);
+        final level = app.muted ? 0.0 : app.volume * pow(10, app.sound.gain(_rate) / 60);
+        final same = !_full && hasMedia && listEquals([for (final x in want) x.shape], [for (final x in _now) x.shape]);
+        // Quieter first, louder last, so that no moment is louder than both.
+        final now = double.tryParse(await get('volume')) ?? 0;
+        if (level < now) await set('volume', level.toStringAsFixed(3));
+        if (same) {
+          for (final (i, x) in want.indexed) {
+            for (final e in x.values.entries) {
+              if (_now[i].values[e.key] == e.value) continue;
+              await command(['af-command', x.label, e.key, e.value]);
+              _loose = true;
+            }
+          }
+        } else if (_full || want.join(',') != _now.join(',') || _loose) {
+          await set('af', want.join(','));
+          _loose = _full = false;
+        }
+        _now = want;
+        if (level >= now) await set('volume', level.toStringAsFixed(3));
+      } while (_again);
+    } finally {
+      _working = false;
+    }
+  }
+
+  void setVolume(double v) {
+    app.volume = v.clamp(0, 200);
+    app.muted = false;
+    app.touch();
+    applySound();
+  }
+
+  void toggleMute() {
+    app.muted = !app.muted;
+    app.touch();
+    applySound();
+  }
+
+  double speed = 1;
+  void setSpeed(double v) {
+    speed = v.clamp(0.25, 4);
+    unawaited(player.setRate(speed));
+    notifyListeners();
+  }
+
+  void setKeepPitch(bool on) {
+    app.keepPitch = on;
+    app.touch();
+    unawaited(set('audio-pitch-correction', on ? 'yes' : 'no'));
+  }
+
+  // ---- extras
+
+  double audioDelay = 0, subtitleDelay = 0;
+  void setAudioDelay(double v) {
+    audioDelay = v;
+    unawaited(set('audio-delay', v.toStringAsFixed(2)));
+    notifyListeners();
+  }
+
+  void setSubtitleDelay(double v) {
+    subtitleDelay = v;
+    unawaited(set('sub-delay', v.toStringAsFixed(2)));
+    notifyListeners();
+  }
+
+  /// Repeats a part: first press sets its start, the second its end, the third forgets both.
+  Duration? a, b;
+  void markLoop() {
+    final now = player.state.position;
+    if (a == null) {
+      a = now;
+    } else if (b == null && now > a!) {
+      b = now;
+    } else {
+      a = b = null;
+    }
+    String t(Duration? d) => d == null ? 'no' : (d.inMilliseconds / 1000).toStringAsFixed(3);
+    unawaited(set('ab-loop-a', t(a)));
+    unawaited(set('ab-loop-b', t(b)));
+    notifyListeners();
+  }
+
+  DateTime? _sleepAt;
+  DateTime? get sleepAt => _sleepAt;
+  void sleep(Duration? after) {
+    _sleepAt = after == null ? null : DateTime.now().add(after);
+    notifyListeners();
+  }
+
+  /// brightness, contrast, saturation, gamma, hue: -100 to 100.
+  final look = {'brightness': 0, 'contrast': 0, 'saturation': 0, 'gamma': 0, 'hue': 0};
+  void setLook(String k, int v) {
+    look[k] = v;
+    unawaited(set(k, '$v'));
+    notifyListeners();
+  }
+
+  int turn = 0;
+  void rotate() {
+    turn = (turn + 90) % 360;
+    unawaited(set('video-rotate', '$turn'));
+    notifyListeners();
+  }
+
+  void step(bool forward) => unawaited(command([forward ? 'frame-step' : 'frame-back-step']));
+
+  /// Saves the frame on screen and gives its path.
+  Future<String?> snapshot() async {
+    final png = await player.screenshot(format: 'image/png');
+    if (png == null) return null;
+    final home = Platform.environment[Platform.isWindows ? 'USERPROFILE' : 'HOME'];
+    final dir = Directory(Platform.isAndroid ? '/storage/emulated/0/Pictures/IngUn Media' : p.join(home ?? app.dir, 'Pictures', 'IngUn Media'));
+    final n = DateTime.now().toIso8601String().replaceAll(RegExp(r'[:.]'), '-').substring(0, 23);
+    try {
+      dir.createSync(recursive: true);
+      final f = File(p.join(dir.path, '$n.png'))..writeAsBytesSync(png);
+      return f.path;
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _keepPosition();
+    for (final s in _subs) {
+      unawaited(s.cancel());
+    }
+    unawaited(errors.close());
+    unawaited(player.dispose());
+    super.dispose();
+  }
+}
