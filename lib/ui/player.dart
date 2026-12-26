@@ -180,8 +180,7 @@ class _NoCover extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          stops: const [0, 0.5, 1],
-          colors: dark ? const [Color(0xFF3A2413), Color(0xFF3B1236), Color(0xFF241047)] : const [Color(0xFFFFE9C7), Color(0xFFFAD3E8), Color(0xFFDDCBFA)],
+          colors: dark ? const [Color(0xFF35154F), Color(0xFF17104A)] : const [Color(0xFFF3DBFF), Color(0xFFCFC9FF)],
         ),
       ),
       child: Center(child: FractionallySizedBox(widthFactor: 0.56, child: Image.asset('assets/icon.png', filterQuality: FilterQuality.medium))),
