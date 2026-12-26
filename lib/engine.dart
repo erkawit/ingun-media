@@ -106,8 +106,12 @@ class Engine extends ChangeNotifier {
 
   // ---- the queue
 
-  List<Media> get queue => player.state.playlist.medias;
-  int get index => player.state.playlist.index;
+  /// What was opened last. While the engine changes over it says the queue is
+  /// empty, and it does not tell when the new one plays at the old one's place.
+  Playlist _opened = const Playlist([]);
+  Playlist get _list => player.state.playlist.medias.isEmpty ? _opened : player.state.playlist;
+  List<Media> get queue => _list.medias;
+  int get index => _list.index;
   static String pathOf(Media m) => m.extras?['path'] as String? ?? m.uri;
   String? get current => queue.isEmpty || index < 0 || index >= queue.length ? null : pathOf(queue[index]);
   bool get playing => player.state.playing;
@@ -125,7 +129,9 @@ class Engine extends ChangeNotifier {
     _keepPosition();
     _last = null;
     await ready;
-    await player.open(Playlist([for (final x in paths) _media(x)], index: at.clamp(0, paths.length - 1)), play: play);
+    final list = Playlist([for (final x in paths) _media(x)], index: at.clamp(0, paths.length - 1));
+    await player.open(list, play: play);
+    if (player.state.playlist.medias.isEmpty) _mpv.state = _mpv.state.copyWith(playlist: list);
     if (_shuffle) await player.setShuffle(true);
     _changed();
   }
@@ -244,7 +250,8 @@ class Engine extends ChangeNotifier {
   List<Chapter> chapters = const [];
   String? _last;
 
-  void _onQueue(Playlist _) {
+  void _onQueue(Playlist list) {
+    _opened = list;
     final now = current;
     if (now != null && now != _last) {
       _last = now;

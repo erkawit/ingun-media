@@ -98,9 +98,15 @@ SONG=$(id audio เช้า); FILM=$(id video เกาะ)
 play() { adb shell am start -W -a android.intent.action.VIEW -t "$2" -d "content://media/external/$1" --grant-read-uri-permission -n $P/.MainActivity; }
 adb shell am start -W -n $P/.MainActivity; sleep 6
 tap 'แท็บที่ 3'; tap 'เรียบ'; tap 'ฟังเบาๆ'
+# One thing over another, again and again: the page must follow what sounds.
+for i in 1 2 3 4 5; do
+  play video/media/$FILM video/x-matroska; sleep 3
+  play audio/media/$SONG audio/mpeg; sleep 4; tap --see วงคลื่นใส
+done
 for look in light dark; do
   adb shell cmd uimode night $([ $look = dark ] && echo yes || echo no)
   play audio/media/$SONG audio/mpeg; shot web-song-$look 8
+  tap --see วงคลื่นใส
   tap 'แท็บที่ 2'; shot web-library-$look 3
   tap 'แท็บที่ 3'; shot web-equalizer-$look 3
   play video/media/$FILM video/x-matroska; shot web-film-$look 10
