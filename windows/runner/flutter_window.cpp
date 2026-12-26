@@ -2,7 +2,9 @@
 
 #include <optional>
 
+#include "default.h"
 #include "flutter/generated_plugin_registrant.h"
+#include "native.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -26,9 +28,13 @@ bool FlutterWindow::OnCreate() {
   }
   RegisterPlugins(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
+  RegisterNative(flutter_controller_->engine(), GetHandle(), flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
+    if (!wcsstr(::GetCommandLineW(), L"--setup")) {
+      ::SetPropW(GetHandle(), kTakesPaths, reinterpret_cast<HANDLE>(1));
+    }
   });
 
   // Flutter can complete the first frame before the "show window" callback is
@@ -40,7 +46,9 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  ::RemovePropW(GetHandle(), kTakesPaths);
   if (flutter_controller_) {
+    UnregisterNative(flutter_controller_->view()->GetNativeWindow());
     flutter_controller_ = nullptr;
   }
 
@@ -51,6 +59,11 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  // All of the installer's window belongs to its content.
+  if (message == WM_NCCALCSIZE && wparam && FramelessWindow()) {
+    return 0;
+  }
+
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =
@@ -62,6 +75,28 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
 
   switch (message) {
+    case WM_COPYDATA: {
+      const auto* data = reinterpret_cast<const COPYDATASTRUCT*>(lparam);
+      if (data->dwData != kOpenPath || data->cbData > 200000) return FALSE;
+      OpenPaths(std::string(static_cast<const char*>(data->lpData), data->cbData));
+      if (::IsIconic(hwnd)) ::ShowWindow(hwnd, SW_RESTORE);
+      ::SetForegroundWindow(hwnd);
+      return TRUE;
+    }
+    case WM_ENDSESSION:
+      // An installer asks open copies to close, so that it can replace them.
+      if (wparam && (lparam & ENDSESSION_CLOSEAPP)) {
+        ::PostMessage(hwnd, WM_CLOSE, 0, 0);
+        return 0;
+      }
+      break;
+    case WM_SETFOCUS:
+      // Other programs (window switchers, automation) may focus the frame,
+      // where key presses would go nowhere.
+      if (flutter_controller_ && flutter_controller_->view()) {
+        ::SetFocus(flutter_controller_->view()->GetNativeWindow());
+      }
+      return 0;
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;

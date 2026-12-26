@@ -7,8 +7,10 @@ project(runner LANGUAGES CXX)
 #
 # Any new source files that you add to the application should be added here.
 add_executable(${BINARY_NAME} WIN32
+  "default.cpp"
   "flutter_window.cpp"
   "main.cpp"
+  "native.cpp"
   "utils.cpp"
   "win32_window.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
@@ -19,6 +21,15 @@ add_executable(${BINARY_NAME} WIN32
 # Apply the standard set of build settings. This can be removed for applications
 # that need different build settings.
 apply_standard_settings(${BINARY_NAME})
+
+# The media keys and the volume window of Windows. C++/WinRT needs exceptions,
+# which the standard settings switch off, and C++20, so it is built on its own.
+add_library(media STATIC "media.cpp")
+target_compile_features(media PRIVATE cxx_std_20)
+target_compile_options(media PRIVATE /W4 /wd4100 /EHsc /permissive- /bigobj)
+target_compile_definitions(media PRIVATE "NOMINMAX" "WIN32_LEAN_AND_MEAN" "UNICODE" "_UNICODE")
+target_link_libraries(media PUBLIC windowsapp)
+target_link_libraries(${BINARY_NAME} PRIVATE media)
 
 # Add preprocessor definitions for the build version.
 target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION=\"${FLUTTER_VERSION}\"")
@@ -33,7 +44,7 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 # Add dependency libraries and include directories. Add any application-specific
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
-target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE dwmapi ole32 advapi32 shell32 shlwapi comctl32 uuid)
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.

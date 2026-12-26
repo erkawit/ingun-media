@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ingun_media/dsp.dart';
+import 'package:ingun_media/formats.dart';
 import 'package:ingun_media/i18n.dart';
 import 'package:ingun_media/setup/text.dart';
 import 'package:ingun_media/ui/settings.dart';
@@ -46,6 +47,13 @@ void main() {
     expect(setupText.keys.toSet(), languageNames.keys.toSet());
     final asked = RegExp(r"\bst\('([a-zA-Z0-9_]+)'").allMatches(code).map((m) => m[1]!).toSet();
     expect(asked.difference(setupText['en']!.keys.toSet()), isEmpty);
+  });
+
+  test('each system is told the same file types', () {
+    final cpp = File('windows/runner/default.cpp').readAsStringSync();
+    Set<String> of(String name) => RegExp(r'L"\.([a-z0-9]+)"').allMatches(RegExp('$name\\[\\] = \\{([^}]*)\\}').firstMatch(cpp)![1]!).map((m) => m[1]!).toSet();
+    expect(of('kVideo'), videoExt);
+    expect(of('kAudio'), {...audioExt, ...listExt});
   });
 
   test('the version shown is the one built', () {

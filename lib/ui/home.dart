@@ -68,6 +68,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   final _focus = FocusNode();
   final _subs = <StreamSubscription<void>>[];
   bool _wasPlaying = false;
+  final _asked = <String>[];
+  Timer? _askedDone;
 
   @override
   void initState() {
@@ -75,8 +77,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _subs.addAll([
       Native.openRequests.stream.listen((p) {
-        home.go(Place.player);
-        unawaited(engine.openOutside(p));
+        // Several files picked at once arrive one by one.
+        _asked.addAll(p);
+        _askedDone?.cancel();
+        _askedDone = Timer(const Duration(milliseconds: 300), () {
+          final all = [..._asked];
+          _asked.clear();
+          home.go(Place.player);
+          unawaited(engine.openOutside(all));
+        });
       }),
       Native.drops.listen((p) {
         final subs = p.length == 1 && engine.isVideo == true && _isSub(p.single);
@@ -116,6 +125,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     for (final s in _subs) {
       unawaited(s.cancel());
     }
+    _askedDone?.cancel();
     _focus.dispose();
     super.dispose();
   }
