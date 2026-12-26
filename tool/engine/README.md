@@ -1,6 +1,6 @@
 # The player engine
 
-libmpv with FFmpeg, built from the sources below, unchanged but for the two small edits that `android.sh` makes. It is
+libmpv with FFmpeg, built from the sources below, unchanged but for the small edits that `android.sh` makes. It is
 licensed under the LGPL (2.1 or later on Windows and the Mac, 3 on Android because of mbedTLS); no GPL part is built in.
 
 - **Windows**: `third_party/media_kit_libs_windows_video/windows/libmpv.7z`, made with MinGW-w64 by `build.sh` (the small

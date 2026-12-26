@@ -7,6 +7,9 @@ mkdir -p "$1"; cd "$1"; R=$PWD
 . "$HERE/sources.sh"
 ffmpeg; dav1d; freetype; fribidi; harfbuzz; libass; mpv; helper; mbedtls
 git -C mpv diff --quiet && git -C mpv apply "$HERE/mpv_java_vm.patch"
+# Phones without EGL_KHR_create_context refuse even a zero there, and films stay black.
+sed -i 's/es ? EGL_CONTEXT_FLAGS_KHR : EGL_NONE/es \&\& ctx_flags ? EGL_CONTEXT_FLAGS_KHR : EGL_NONE/' mpv/video/out/opengl/egl_helpers.c
+grep -q 'es && ctx_flags' mpv/video/out/opengl/egl_helpers.c
 # A phone's list of authorities may hold one that mbedTLS cannot read; the others count all the same.
 sed -i 's/\(mbedtls_x509_crt_parse_file(&tls_ctx->ca_cert, shr->ca_file)) \)!= 0/\1< 0/' FFmpeg/libavformat/tls_mbedtls.c
 grep -q 'ca_file)) < 0' FFmpeg/libavformat/tls_mbedtls.c
