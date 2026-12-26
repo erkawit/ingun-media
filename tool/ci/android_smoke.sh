@@ -36,7 +36,7 @@ adb shell dumpsys media_session | grep -A40 "package=$P" | grep -qE 'state=(PLAY
 # On in the background, with a notice, and buttons that work.
 adb shell input keyevent HOME; sleep 3
 adb shell dumpsys activity services $P | grep -q 'isForeground=true' || fail "Nothing keeps the music going"
-adb shell cmd statusbar expand-notifications; shot 5-notification 3; adb shell cmd statusbar collapse
+adb shell cmd statusbar expand-notifications; shot 5-notification 9; adb shell cmd statusbar collapse
 adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 2
 adb shell dumpsys media_session | grep -A40 "package=$P" | grep -qE 'state=(PAUSED|2)' || fail "The pause button did nothing"
 adb shell input keyevent KEYCODE_MEDIA_PLAY; sleep 2
