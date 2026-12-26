@@ -64,7 +64,7 @@ class _StageState extends State<Stage> {
     final body = film
         ? _picture()
         : engine.cover != null
-            ? Image.memory(engine.cover!, fit: BoxFit.cover, cacheWidth: 900, gaplessPlayback: true, filterQuality: FilterQuality.medium, errorBuilder: (_, _, _) => const _NoCover())
+            ? RawImage(image: engine.cover, fit: BoxFit.cover, filterQuality: FilterQuality.medium)
             : const _NoCover();
     if (!film) return _Music(cover: body, bare: widget.bare);
     final touch = Platform.isAndroid;

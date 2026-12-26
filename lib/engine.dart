@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:media_kit/media_kit.dart';
@@ -9,6 +10,7 @@ import 'package:path/path.dart' as p;
 
 import 'dsp.dart';
 import 'formats.dart';
+import 'frame.dart';
 import 'lists.dart';
 import 'native.dart';
 import 'state.dart';
@@ -219,7 +221,7 @@ class Engine extends ChangeNotifier {
 
   /// The picture inside a music file. Shown as a picture of its own, because
   /// the surface films are drawn on keeps the last film's shape and frame.
-  Uint8List? cover;
+  ui.Image? cover;
   List<Chapter> chapters = const [];
   String? _last;
 
@@ -284,9 +286,9 @@ class Engine extends ChangeNotifier {
     for (var i = 0; pictured && !film && i < 8; i++) {
       await Future<void>.delayed(Duration(milliseconds: 60 * (i + 1)));
       if (turn != _looking || current != path) return;
-      final got = await player.screenshot(format: 'image/jpeg');
-      if (turn != _looking || current != path) return;
-      if (got == null || got.isEmpty) continue;
+      final got = await takeFrame(await _mpv.handle);
+      if (turn != _looking || current != path) return got?.dispose();
+      if (got == null) continue;
       cover = got;
       return notifyListeners();
     }
@@ -519,7 +521,9 @@ class Engine extends ChangeNotifier {
 
   /// Saves the frame on screen and gives its path.
   Future<String?> snapshot() async {
-    final png = await player.screenshot(format: 'image/png');
+    final picture = await takeFrame(await _mpv.handle);
+    final png = (await picture?.toByteData(format: ui.ImageByteFormat.png))?.buffer.asUint8List();
+    picture?.dispose();
     if (png == null) return null;
     final home = Platform.environment[Platform.isWindows ? 'USERPROFILE' : 'HOME'];
     final dir = Directory(Platform.isAndroid ? '/storage/emulated/0/Pictures/IngUn Media' : p.join(home ?? app.dir, 'Pictures', 'IngUn Media'));
