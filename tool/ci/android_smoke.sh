@@ -74,6 +74,37 @@ sleep 4; alive
 adb shell "grep -c x.m3u /data/data/$P/files/media.json" | grep -q '^0' || fail "Another app may point at private files"
 adb shell cat /data/data/$P/files/media.json > "$RUNNER_TEMP/media.json"
 python3 tool/ci/web.py check "$RUNNER_TEMP/media.json" || fail https
+# Pictures for the website: a library with names in it, every page in light and dark.
+python3 -m pip install -q mutagen
+python3 - "$RUNNER_TEMP/songs" <<'W'
+import os, shutil, sys
+from mutagen.easyid3 import EasyID3
+os.makedirs(sys.argv[1])
+for title, artist in [("Paper Lanterns", "Mira Vale"), ("ฝนกลางเดือนหก", "นวล"), ("Night Bus Home", "The Late Ferry"), ("Orchard Light", "Mira Vale"), ("ทุ่งข้าวหลังฝน", "นวล"), ("Slow Tide", "วงคลื่นใส")]:
+    f = f"{sys.argv[1]}/{title}.mp3"
+    shutil.copy("test/samples/เช้าริมทะเล.mp3", f)
+    t = EasyID3(f)
+    t["title"], t["artist"] = title, artist
+    t.save()
+W
+adb shell 'cd /sdcard/Music && rm -f a.* v.* svtav1.mkv x265.mkv'
+adb push "$RUNNER_TEMP/songs/." /sdcard/Music/
+adb shell "content call --uri content://media --method scan_volume --arg external_primary" || true
+sleep 5
+adb shell cmd uimode night no
+adb shell pm clear $P; adb shell cmd locale set-app-locales $P --locales th
+adb shell pm grant $P android.permission.READ_MEDIA_AUDIO; adb shell pm grant $P android.permission.READ_MEDIA_VIDEO
+SONG=$(id audio เช้า); FILM=$(id video เกาะ)
+play() { adb shell am start -W -a android.intent.action.VIEW -t "$2" -d "content://media/external/$1" --grant-read-uri-permission -n $P/.MainActivity; }
+adb shell am start -W -n $P/.MainActivity; sleep 6
+tap 'แท็บที่ 3'; tap 'เรียบ'; tap 'ฟังเบาๆ'
+for look in light dark; do
+  adb shell cmd uimode night $([ $look = dark ] && echo yes || echo no)
+  play audio/media/$SONG audio/mpeg; shot web-song-$look 8
+  tap 'แท็บที่ 2'; shot web-library-$look 3
+  tap 'แท็บที่ 3'; shot web-equalizer-$look 3
+  play video/media/$FILM video/x-matroska; shot web-film-$look 10
+done
 adb logcat -d > shots/full-log.txt
 grep 'Sound filters: .*bass treble dynaudnorm acompressor crossfeed pan' shots/full-log.txt || fail "The engine lacks sound filters"
 ! grep -E "FATAL EXCEPTION|EXCEPTION CAUGHT|Unhandled Exception" shots/full-log.txt
