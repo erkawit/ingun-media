@@ -25,6 +25,7 @@ Future<void> main(List<String> args) async {
     yield LicenseEntryWithLineBreaks(['Anuphan'], await rootBundle.loadString('assets/fonts/OFL.txt'));
     yield LicenseEntryWithLineBreaks(['mpv', 'FFmpeg', 'libass', 'dav1d'], await rootBundle.loadString('assets/ENGINE.LICENSE'));
   });
+  if (Platform.isAndroid) await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   MediaKit.ensureInitialized();
   await AppState.load();
   engine = Engine(canAccelerate: await Native.canAccelerate());

@@ -18,13 +18,13 @@ adb shell "content call --uri content://media --method scan_volume --arg externa
 sleep 5
 adb shell cmd locale set-app-locales $P --locales th
 adb shell am start -W -n $P/.MainActivity; shot 1-empty 8
-tap คลังสื่อ; shot 2-library-asks
+tap 'แท็บที่ 2'; shot 2-library-asks
 # Allows the music and the videos in the system's own window.
-tap อนุญาต; shot 2-permission 3
+tap --last อนุญาต; shot 2-permission 3
 adb shell pm grant $P android.permission.READ_MEDIA_AUDIO; adb shell pm grant $P android.permission.READ_MEDIA_VIDEO
 adb shell am force-stop $P
 adb shell am start -W -n $P/.MainActivity; sleep 6
-tap คลังสื่อ; shot 3-library 4
+tap 'แท็บที่ 2'; shot 3-library 4
 # A song, asked for by another app, with the address the phone gives for it.
 id() { adb shell content query --uri content://media/external/$1/media --projection _id:_display_name | tr -d '\r' | grep -F "$2" | grep -oE '_id=[0-9]+' | cut -d= -f2 | head -1; }
 SONG=$(id audio .mp3); FILM=$(id video เกาะ)
@@ -42,14 +42,14 @@ adb shell dumpsys media_session | grep -A40 "package=$P" | grep -qE 'state=(PAUS
 adb shell input keyevent KEYCODE_MEDIA_PLAY; sleep 2
 adb shell dumpsys media_session | grep -A40 "package=$P" | grep -qE 'state=(PLAYING|3)' || fail "The play button did nothing"
 adb shell am start -W -n $P/.MainActivity; sleep 2
-tap อีควอไลเซอร์; shot 6-equalizer
-tap ตั้งค่า; shot 7-settings
+tap 'แท็บที่ 3'; shot 6-equalizer
+tap 'แท็บที่ 4'; shot 7-settings
 # A film, over the song.
 adb shell am start -W -a android.intent.action.VIEW -t video/x-matroska -d content://media/external/video/media/$FILM --grant-read-uri-permission -n $P/.MainActivity
 shot 8-film 7; alive
 adb shell settings put system user_rotation 1; adb shell settings put system accelerometer_rotation 0; shot 8-film-wide 4
 adb shell settings put system user_rotation 0; sleep 2
-adb shell cmd uimode night yes; shot 9-dark 3; tap อีควอไลเซอร์; shot 9-dark-equalizer
+adb shell cmd uimode night yes; shot 9-dark 3; tap 'แท็บที่ 3'; shot 9-dark-equalizer
 # Every file of the phone, one after the other, as the list on the first page plays them.
 adb root; sleep 3; adb wait-for-device
 adb shell am force-stop $P

@@ -215,17 +215,32 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               focusNode: _focus,
               autofocus: true,
               onKeyEvent: _key,
-              child: Scaffold(
+              child: AnnotatedRegion<SystemUiOverlayStyle>(value: _bars(context, bare), child: Scaffold(
                 bottomNavigationBar: bare || wide ? null : _bottom(),
                 body: Stack(children: [
                   bare ? body : SafeArea(bottom: wide, child: body),
                   if (Native.hovering.value) const _DropHint(),
                 ]),
-              ),
+              )),
             ),
           );
         },
       );
+
+  /// The phone's own bars take the colours of the app.
+  SystemUiOverlayStyle _bars(BuildContext context, bool bare) {
+    final dark = Theme.of(context).brightness == Brightness.dark || (bare && engine.isVideo == true);
+    final icons = dark ? Brightness.light : Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: icons,
+      statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+      systemStatusBarContrastEnforced: false,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: icons,
+      systemNavigationBarContrastEnforced: false,
+    );
+  }
 
   Widget _fullMusic() => const Column(children: [
         Expanded(child: Stage(bare: true)),
