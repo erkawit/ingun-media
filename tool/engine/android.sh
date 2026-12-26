@@ -16,7 +16,7 @@ grep -q 'ca_file)) < 0' FFmpeg/libavformat/tls_mbedtls.c
 export PATH="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
 cat "$ANDROID_NDK_LATEST_HOME/source.properties"
 API=24
-for abi in arm64-v8a armeabi-v7a x86_64; do
+for abi in x86_64; do
   extra=() assasm=enabled
   case $abi in
     arm64-v8a) triple=aarch64-linux-android; family=aarch64; cpu=armv8-a ;;
