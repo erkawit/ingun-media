@@ -6,6 +6,10 @@ mkdir -p shots
 shot() { screencapture -x "shots/$1.png"; }
 why() {
   ps -axo pid=,comm= | grep IngUn
+  /usr/bin/log show --last 2m --style compact --predicate 'process == "IngUn Media" OR (eventMessage CONTAINS "com.ingun.media" AND messageType >= 16)' | tail -60 | cut -c1-300
+  "$APP/Contents/MacOS/IngUn Media" > shots/log.txt 2>&1 & local p=$!
+  sleep 8; if kill -0 $p; then echo "Started by hand it runs"; shot by-hand; kill $p; else wait $p || echo "Ended with $?"; fi
+  cat shots/log.txt; sleep 8
   ls -t ~/Library/Logs/DiagnosticReports/IngUn* 2>/dev/null | head -1 | while read -r f; do python3 tool/ci/crash.py "$f"; done
 }
 fail() { shot setup-error; sleep 10; why || true; echo "::error::$1"; exit 1; }
