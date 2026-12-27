@@ -12,7 +12,7 @@ import 'theme.dart';
 import 'update.dart';
 
 /// Must match pubspec.yaml; a test compares them.
-const appVersion = '1.0.1';
+const appVersion = '1.0.2';
 
 class SettingsView extends StatefulWidget {
   const SettingsView({super.key});

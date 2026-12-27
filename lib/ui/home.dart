@@ -27,10 +27,30 @@ class Home extends ChangeNotifier {
   bool full = false, onTop = false, fill = false;
   double? ratio;
 
+  // The page a file was started from. Android's back goes there again.
+  (Place, SavedList?)? _from;
+  bool get canGoBack => place != Place.player || _from != null;
+
   void go(Place p, [SavedList? l]) {
+    _from = null;
     place = p;
     list = l;
     notifyListeners();
+  }
+
+  /// Plays files of the library or of a list, and shows them right away.
+  void play(List<String> paths, {int at = 0}) {
+    final from = (place, list);
+    go(Place.player);
+    if (from.$1 != Place.player) _from = from;
+    unawaited(engine.open(paths, at: at));
+  }
+
+  void back() {
+    final from = _from;
+    if (place != Place.player || from == null) return go(Place.player);
+    final (p, l) = from;
+    l != null && !app.lists.contains(l) ? go(Place.library) : go(p, l);
   }
 
   Future<void> setFull(bool on) async {
@@ -207,13 +227,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ? ColoredBox(color: film ? Colors.black : Theme.of(context).colorScheme.surface, child: film ? const Stage(bare: true) : _fullMusic())
               : (wide ? _wide(context, size) : _narrow(context));
           return PopScope(
-            canPop: !home.full && home.place == Place.player,
+            canPop: !home.full && !home.canGoBack,
             onPopInvokedWithResult: (did, _) {
               if (did) return;
               if (home.full) {
                 unawaited(home.setFull(false));
               } else {
-                home.go(Place.player);
+                home.back();
               }
             },
             child: Focus(

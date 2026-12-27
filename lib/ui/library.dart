@@ -144,9 +144,10 @@ class LibraryView extends StatefulWidget {
 }
 
 class _LibraryViewState extends State<LibraryView> {
-  Kind _kind = Kind.all;
-  Order _order = Order.folder;
-  String _find = '';
+  // Kept while the person is on another page, so that the way back is short.
+  static Kind _kind = Kind.all;
+  static Order _order = Order.folder;
+  static String _find = '';
   bool? _access;
 
   @override
@@ -209,7 +210,7 @@ class _LibraryViewState extends State<LibraryView> {
             path: f.path,
             now: f.path == now,
             detail: _order == Order.folder ? null : ((app.about[f.path]?.artist ?? '').isNotEmpty ? null : p.basename(d)),
-            onTap: () => unawaited(engine.open(paths, at: i)),
+            onTap: () => home.play(paths, at: i),
             menu: fileMenu(context, [f.path]),
           ));
     }
@@ -220,7 +221,8 @@ class _LibraryViewState extends State<LibraryView> {
           child: SizedBox(width: double.infinity, child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
             SizedBox(
               width: 260,
-              child: TextField(
+              child: TextFormField(
+                initialValue: _find,
                 decoration: InputDecoration(hintText: tr('search'), prefixIcon: const Icon(Icons.search, size: 20), fillColor: cs.surfaceContainerLow),
                 onChanged: (v) => setState(() => _find = v),
               ),
@@ -246,7 +248,7 @@ class _LibraryViewState extends State<LibraryView> {
                 Tool(Icons.refresh, tr('rescan'), () => unawaited(app.scan())),
               // Without the sidebar this is the way to them.
               if (MediaQuery.sizeOf(context).width < sidebarFrom) const _ListsButton(),
-              if (paths.isNotEmpty) Tool(Icons.play_circle_outline, tr('playAll'), () => unawaited(engine.open(paths))),
+              if (paths.isNotEmpty) Tool(Icons.play_circle_outline, tr('playAll'), () => home.play(paths)),
             ]),
           ])),
         ),
@@ -260,7 +262,7 @@ class _LibraryViewState extends State<LibraryView> {
                 })
               : l.isEmpty && !app.scanning
                   ? _Hint(Icons.library_music_outlined, tr(app.library.isEmpty ? 'libraryEmpty' : 'nothingFound'), app.library.isEmpty ? tr('addFolder') : null, () => unawaited(_addFolder()))
-                  : ListView.builder(itemCount: rows.length, itemBuilder: (_, i) => rows[i]()),
+                  : ListView.builder(key: const PageStorageKey('library'), itemCount: rows.length, itemBuilder: (_, i) => rows[i]()),
         ),
         if (l.isNotEmpty)
           Container(
@@ -285,7 +287,7 @@ class _LibraryViewState extends State<LibraryView> {
           child: Tooltip(message: d, child: Text(p.basename(d), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
         ),
         Text('${here.length}', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
-        Tool(Icons.play_arrow, tr('playFolder'), () => unawaited(engine.open(here)), size: 20),
+        Tool(Icons.play_arrow, tr('playFolder'), () => home.play(here), size: 20),
       ]),
     );
   }
@@ -401,7 +403,7 @@ class ListPage extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 10, 6, 8),
             child: Row(children: [
               Expanded(child: Text(list.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
-              Tool(Icons.play_circle_outline, tr('playAll'), list.paths.isEmpty ? null : () => unawaited(engine.open([...list.paths]))),
+              Tool(Icons.play_circle_outline, tr('playAll'), list.paths.isEmpty ? null : () => home.play([...list.paths])),
               Tool(Icons.edit_outlined, tr('rename'), () async {
                 final n = await askListName(context, list.name);
                 if (n == null) return;
@@ -436,6 +438,7 @@ class ListPage extends StatelessWidget {
             child: list.paths.isEmpty
                 ? _Hint(Icons.playlist_add, tr('listEmpty'), null, () {})
                 : ReorderableListView.builder(
+                    key: PageStorageKey(list),
                     buildDefaultDragHandles: false,
                     itemCount: list.paths.length,
                     onReorderItem: (from, to) {
@@ -446,7 +449,7 @@ class ListPage extends StatelessWidget {
                       key: ValueKey('$i ${list.paths[i]}'),
                       path: list.paths[i],
                       now: list.paths[i] == engine.current,
-                      onTap: () => unawaited(engine.open([...list.paths], at: i)),
+                      onTap: () => home.play([...list.paths], at: i),
                       menu: fileMenu(context, [list.paths[i]], removeText: tr('remove'), remove: () {
                         list.paths.removeAt(i);
                         app.touch();
