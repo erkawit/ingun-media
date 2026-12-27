@@ -113,7 +113,10 @@ for look in light dark; do
 done
 # A song of the library shows on the Play page at once, and Android's back returns to the library.
 adb shell cmd uimode night no
-tap 'แท็บที่ 2'; tap 'Orchard Light'; sleep 3; tap --see สุ่มเล่น; tap --see 'Orchard Light'; shot 9-library-plays
+tap 'แท็บที่ 2'; tap 'Orchard Light'; sleep 4; shot 9-library-plays
+adb shell dumpsys media_session | grep -A40 "package=$P" | grep -qE 'state=(PLAYING|3)' || fail "The library did not play"
+# The screen cannot be read while the time moves.
+adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 2; tap --see สุ่มเล่น; tap --see 'Orchard Light'
 adb shell input keyevent BACK; sleep 2; tap --see เรียงลำดับ; tap --see 'Night Bus Home'; shot 9-library-back; alive
 # Where the app asks for new versions.
 updates() {
