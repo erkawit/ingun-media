@@ -4,11 +4,11 @@
 window.RELEASE = {
   published: true,
   repo: "https://github.com/erkawit/ingun-media",
-  version: "1.0.1",
-  sums: "https://github.com/erkawit/ingun-media/releases/download/v1.0.1/SHA256SUMS.txt",
-  windows: { url: "https://github.com/erkawit/ingun-media/releases/download/v1.0.1/IngUn-Media-Setup.exe", portable: "https://github.com/erkawit/ingun-media/releases/download/v1.0.1/IngUn-Media-Portable.zip", size: "24.0 MB", requires: "Windows 10 (1809)+ 64-bit" },
-  mac: { url: "https://github.com/erkawit/ingun-media/releases/download/v1.0.1/IngUn-Media.dmg", pkg: "https://github.com/erkawit/ingun-media/releases/download/v1.0.1/IngUn-Media.pkg", size: "43.4 MB", requires: "macOS 12+" },
-  android: { url: "https://github.com/erkawit/ingun-media/releases/download/v1.0.1/IngUn-Media.apk", size: "52.1 MB", requires: "Android 7+" },
+  version: "1.0.2",
+  sums: "https://github.com/erkawit/ingun-media/releases/download/v1.0.2/SHA256SUMS.txt",
+  windows: { url: "https://github.com/erkawit/ingun-media/releases/download/v1.0.2/IngUn-Media-Setup.exe", portable: "https://github.com/erkawit/ingun-media/releases/download/v1.0.2/IngUn-Media-Portable.zip", size: "24.0 MB", requires: "Windows 10 (1809)+ 64-bit" },
+  mac: { url: "https://github.com/erkawit/ingun-media/releases/download/v1.0.2/IngUn-Media.dmg", pkg: "https://github.com/erkawit/ingun-media/releases/download/v1.0.2/IngUn-Media.pkg", size: "43.5 MB", requires: "macOS 12+" },
+  android: { url: "https://github.com/erkawit/ingun-media/releases/download/v1.0.2/IngUn-Media.apk", size: "52.1 MB", requires: "Android 7+" },
   // [Thai, English, Windows, Mac, Android]: true, false or "untested" (built, not tried).
   // The table stays hidden while this list is empty.
   features: [
