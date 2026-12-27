@@ -39,7 +39,7 @@ const badge = id => `<svg viewBox="16 0 480 512" aria-hidden="true">${BODY}<g fi
 const keyText = s => device !== "mac" ? s : s.replace("Ctrl+", "⌘").replace("Shift+", "⇧");
 /* [[Ctrl+O]] is a key, {{Play all}} a button in the app. */
 const inline = s => s.replace(/\[\[(.+?)\]\]/g, (_, k) => `<kbd>${keyText(k)}</kbd>`).replace(/\{\{(.+?)\}\}/g, `<b class="ui">$1</b>`);
-const plain = s => { const d = new DOMParser().parseFromString(inline(s), "text/html"); d.querySelectorAll("[data-p]").forEach(e => { if (!e.dataset.p.includes(device)) e.remove() }); if (RELEASE.published) d.querySelectorAll("[data-soon]").forEach(e => e.remove()); return d.body };
+const plain = s => { const d = new DOMParser().parseFromString(inline(s), "text/html"); d.querySelectorAll("[data-p]").forEach(e => { if (!e.dataset.p.includes(device)) e.remove() }); return d.body };
 
 /* A picture by name: the desktop or the phone one, in the light and dark look where there are both. */
 const DESK = [1280, 800], PHONE = [720, 1600], two = (n, size) => [[`${n}-light.webp`, `${n}-dark.webp`], size];

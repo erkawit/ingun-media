@@ -1,5 +1,5 @@
 // The words of the user guide. [[Ctrl+O]] draws a key (Mac keys are worked out), {{Play all}} a button in the app.
-// data-p limits a part to some devices; data-soon marks parts that go away once release.js says published.
+// data-p limits a part to some devices.
 // Button names must match lib/texts.dart. Write only about what the app does.
 {
 const G = (id, th, en) => ({ id, th, en });
@@ -25,7 +25,7 @@ TOUR: {
     [25.700, 82, "สุ่มเล่น", "Shuffle", "สลับลำดับในคิว", "Mixes up the queue"],
     [74.300, 82, "เล่นซ้ำ", "Repeat", "แตะวนไป: ไม่ซ้ำ ซ้ำทั้งคิว ซ้ำเพลงเดียว", "Tap through: off, the queue, just this one"],
     [16.500, 87.300, "ระดับเสียง", "Volume", "เสียงของแอพ แยกจากเสียงของเครื่อง", "The app’s own volume, apart from the phone’s"],
-    [57.300, 87.300, "เพิ่มเติม", "More", "ความเร็ว ตั้งเวลาปิด วนช่วง และหน้าต่างเล็ก", "Speed, sleep timer, repeat a part and the small window"],
+    [57.300, 87.300, "เพิ่มเติม", "More", "เปิดไฟล์อื่น ความเร็ว ตั้งเวลาปิด วนช่วง และหน้าต่างเล็ก", "Open another file, speed, sleep timer, repeat a part and the small window"],
     [83.500, 87.300, "คิว", "Queue", "ดูและเรียงสิ่งที่จะเล่นต่อไป", "See and reorder what plays next"],
     [50, 93, "สี่หน้าหลัก", "The four pages", "เล่น คลังสื่อ อีควอไลเซอร์ และการตั้งค่า", "Player, Library, Equalizer and Settings"]]
 },
@@ -57,29 +57,27 @@ en: { t: "Welcome", h: "Hello! Let’s play something together", s: "Short pages
 
 { id: "install", g: "start", mood: "open",
 th: { t: "ติดตั้งแอพ", s: "ใช้ฟรี ไม่ต้องสมัครสมาชิก", b: `
-<div class="warn" data-soon data-mood="look"><b>ตัวติดตั้งยังไม่เปิดให้ดาวน์โหลด</b>เรากำลังเตรียมไฟล์อยู่ เมื่อพร้อมแล้วจะมีปุ่มที่<a href="/#download">หน้าดาวน์โหลด</a> ขั้นตอนด้านล่างคือวิธีติดตั้งเมื่อถึงวันนั้น</div>
 <h2>ดาวน์โหลดและติดตั้ง</h2>
 <ol class="steps" data-p="windows"><li>ไปที่ <a href="/#download">หน้าดาวน์โหลด</a> แล้วเลือกไฟล์ของ Windows</li><li>เปิดไฟล์ที่ดาวน์โหลดมา ถ้า Windows SmartScreen เตือนว่าไม่รู้จักผู้เผยแพร่ ให้ตรวจว่าไฟล์มาจากเว็บของเรา แล้วเลือก {{More info}} และ {{Run anyway}}</li><li>กด {{ติดตั้ง}} ระหว่างรอ หน้าจอจะพาดูว่าแอพทำอะไรได้บ้าง</li><li>เสร็จแล้วกด {{เปิด IngUn Media}}</li></ol>
 <p data-p="windows">อยากเลือกโฟลเดอร์ที่ติดตั้ง หรือไม่เอาทางลัดบนเดสก์ท็อป ให้กด {{ตัวเลือก}} ก่อนติดตั้ง</p>
 <ol class="steps" data-p="mac"><li>ไปที่ <a href="/#download">หน้าดาวน์โหลด</a> แล้วเลือกไฟล์ของ Mac</li><li>เปิดไฟล์ .dmg แล้วดับเบิลคลิกไอคอนน้อง IngUn</li><li>ถ้า macOS ไม่ยอมเปิด ไปที่ {{System Settings}} เลือก {{Privacy &amp; Security}} เลื่อนลงมากด {{Open Anyway}} ทำเฉพาะไฟล์ที่โหลดจากเว็บของเรา</li><li>กด {{ติดตั้ง}} รอจนเสร็จ แล้วกด {{เปิด IngUn Media}}</li></ol>
 <ol class="steps" data-p="android"><li>เปิด <a href="/#download">หน้าดาวน์โหลด</a> บนมือถือ แล้วเลือกไฟล์ของ Android</li><li>แตะไฟล์ที่โหลดเสร็จ ถ้าเครื่องถาม ให้อนุญาตเบราว์เซอร์ติดตั้งแอพ ติดตั้งเสร็จแล้วปิดสิทธิ์นี้ได้</li><li>เปิดแอพ แตะ {{คลังสื่อ}} แล้วแตะ {{อนุญาต}} เพื่อให้เห็นเพลงและวิดีโอในเครื่อง</li></ol>
 <figure class="pic" data-p="windows mac" data-shot="setup" data-alt="หน้าจอติดตั้ง แนะนำแอพไปด้วยระหว่างรอ (ในภาพเป็นภาษาอังกฤษ)"></figure>
-<h2>เครื่องแบบไหนใช้ได้</h2><p data-p="windows">Windows 10 (1809) ขึ้นไป แบบ 64 บิต ถ้าไม่อยากติดตั้ง จะมีรุ่นพกพา (.zip) ที่แตกไฟล์แล้วเปิดใช้ได้เลย</p><p data-p="mac">macOS 12 ขึ้นไป</p><p data-p="android">Android 7 ขึ้นไป</p>
-<h2>อัปเดตเป็นรุ่นใหม่</h2><p>ดาวน์โหลดตัวติดตั้งรุ่นใหม่แล้วติดตั้งทับได้เลย เพลย์ลิสต์ พรีเซ็ต และการตั้งค่าของคุณยังอยู่ครบ</p>` },
+<h2>เครื่องแบบไหนใช้ได้</h2><p data-p="windows">Windows 10 (1809) ขึ้นไป แบบ 64 บิต ถ้าไม่อยากติดตั้ง ให้โหลดรุ่นพกพา (.zip) แตกไฟล์แล้วเปิดใช้ได้เลย</p><p data-p="mac">macOS 12 ขึ้นไป</p><p data-p="android">Android 7 ขึ้นไป</p>
+<h2>อัปเดตเป็นรุ่นใหม่</h2><p>ตั้งแต่รุ่น 1.0.1 แอพจะบอกเองเมื่อมีรุ่นใหม่ ถ้ายังใช้รุ่น 1.0.0 ให้ดาวน์โหลดจาก<a href="/#download">หน้าดาวน์โหลด</a>แล้วติดตั้งทับหนึ่งครั้งก่อน</p><ol class="steps"><li>เมื่อหน้าต่างรุ่นใหม่ขึ้นมา อ่านว่ามีอะไรเปลี่ยน แล้วกด {{อัปเดตเลย}}</li><li>รอดาวน์โหลดจนครบ หรือกด {{ดาวน์โหลดต่อเบื้องหลัง}} แล้วฟังเพลงต่อไปก่อน</li><li>กด {{ติดตั้งทันที}} หรือ {{ภายหลัง}} ถ้าเลือกภายหลัง แอพจะถามอีกครั้งเมื่อเปิดครั้งต่อไป</li></ol><p data-p="windows mac">แอพจะปิด อัปเดต แล้วเปิดขึ้นมาใหม่</p><p data-p="windows">รุ่นพกพา (.zip) จะบันทึกไฟล์ใหม่ไว้ในโฟลเดอร์ดาวน์โหลด กด {{แสดงไฟล์}} แล้วปิดแอพ จากนั้นแตกไฟล์ทับโฟลเดอร์เดิม</p><p data-p="android">Android จะให้กดยืนยันก่อนติดตั้ง และครั้งแรกจะขออนุญาตให้ IngUn Media ติดตั้งแอพ</p><p>เพลย์ลิสต์ พรีเซ็ต และการตั้งค่าของคุณยังอยู่ครบ อยากตรวจเอง เปิด {{การตั้งค่า}} แล้วกด {{ตรวจหาเวอร์ชันใหม่}}</p>` },
 en: { t: "Install the app", s: "Free, with no account needed", b: `
-<div class="warn" data-soon data-mood="look"><b>The installers are not out yet</b>We are preparing the files. The buttons will appear on the <a href="/#download">download page</a>. The steps below are for that day.</div>
 <h2>Download and install</h2>
 <ol class="steps" data-p="windows"><li>Go to the <a href="/#download">download page</a> and choose the Windows file.</li><li>Open it. If Windows SmartScreen says the publisher is unknown, check that the file came from our site, then choose {{More info}} and {{Run anyway}}.</li><li>Press {{Install}}. While you wait, the screen shows you what the app can do.</li><li>When it is done, press {{Open IngUn Media}}.</li></ol>
 <p data-p="windows">To choose the folder or skip the desktop shortcut, press {{Options}} before installing.</p>
 <ol class="steps" data-p="mac"><li>Go to the <a href="/#download">download page</a> and choose the Mac file.</li><li>Open the .dmg and double-click the IngUn icon.</li><li>If macOS blocks it, open {{System Settings}}, choose {{Privacy &amp; Security}}, scroll down and press {{Open Anyway}}. Do this only for a file from our site.</li><li>Press {{Install}}, wait, then press {{Open IngUn Media}}.</li></ol>
 <ol class="steps" data-p="android"><li>Open the <a href="/#download">download page</a> on your phone and choose the Android file.</li><li>Tap the finished download. If asked, allow your browser to install apps. You can turn that off again afterwards.</li><li>Open the app, tap {{Library}}, then {{Allow}}, to see the music and videos on your device.</li></ol>
 <figure class="pic" data-p="windows mac" data-shot="setup" data-alt="The installer shows you around while you wait"></figure>
-<h2>What it runs on</h2><p data-p="windows">64-bit Windows 10 (1809) or newer. If you would rather not install, there will be a portable .zip to unpack and run.</p><p data-p="mac">macOS 12 or newer.</p><p data-p="android">Android 7 or newer.</p>
-<h2>Update to a new version</h2><p>Download the new installer and install it over the old one. Your playlists, presets and settings stay.</p>` } },
+<h2>What it runs on</h2><p data-p="windows">64-bit Windows 10 (1809) or newer. To skip installing, get the portable .zip, unpack it and run the app.</p><p data-p="mac">macOS 12 or newer.</p><p data-p="android">Android 7 or newer.</p>
+<h2>Update to a new version</h2><p>From version 1.0.1 on, the app tells you when there is a new version. If yours is 1.0.0, get the new one from the <a href="/#download">download page</a> and install it over the old one, just this once.</p><ol class="steps"><li>When the window about a new version appears, read what changed and press {{Update now}}.</li><li>Wait for the download, or press {{Continue in the background}} and keep listening.</li><li>Press {{Install now}} or {{Later}}. After Later, the app asks again the next time you open it.</li></ol><p data-p="windows mac">The app closes, updates and opens again.</p><p data-p="windows">The portable version (.zip) saves the new file in your Downloads folder. Press {{Show the file}}, close the app and unpack it over the old folder.</p><p data-p="android">Android asks you to confirm. The first time, it also asks you to allow installs from IngUn Media.</p><p>Your playlists, presets and settings stay. To check yourself, open {{Settings}} and press {{Check for updates}}.</p>` } },
 
 { id: "play", g: "start", mood: "happy",
 th: { t: "เปิดเพลงและวิดีโอ", s: "จากไฟล์แรกจนคุมได้คล่องมือ", b: `
-<h2>เปิดไฟล์</h2><ul><li data-p="windows mac">ลากไฟล์หรือทั้งโฟลเดอร์มาวางบนหน้าต่าง</li><li data-p="windows mac">หรือกด {{เปิดไฟล์}} ([[Ctrl+O]]) หรือ {{เปิดโฟลเดอร์}} ([[Ctrl+Shift+O]])</li><li data-p="android">แตะ {{เปิดไฟล์}} แล้วเลือกไฟล์</li><li data-p="android">หรือแตะไฟล์จากแอพอื่น เช่น แอพจัดการไฟล์ แล้วเลือกเปิดด้วย IngUn Media</li><li>ไฟล์ที่เพิ่งเล่นจะอยู่ใต้หัวข้อ {{เล่นล่าสุด}} ในหน้าแรก</li></ul>
+<h2>เปิดไฟล์</h2><ul><li data-p="windows mac">ลากไฟล์หรือทั้งโฟลเดอร์มาวางบนหน้าต่าง</li><li data-p="windows mac">หรือกด {{เปิดไฟล์}} ([[Ctrl+O]]) หรือ {{เปิดโฟลเดอร์}} ([[Ctrl+Shift+O]])</li><li data-p="android">แตะ {{เปิดไฟล์}} แล้วเลือกไฟล์</li><li data-p="android">ระหว่างที่เล่นอยู่ แตะ ⋯ แล้วเลือก {{เปิดไฟล์}} หรือ {{เปิดลิงก์}}</li><li data-p="android">หรือแตะไฟล์จากแอพอื่น เช่น แอพจัดการไฟล์ แล้วเลือกเปิดด้วย IngUn Media</li><li>ไฟล์ที่เพิ่งเล่นจะอยู่ใต้หัวข้อ {{เล่นล่าสุด}} ในหน้าแรก</li></ul>
 <p data-p="windows mac">เปิดไฟล์เดียว แอพจะนำไฟล์ชนิดเดียวกันในโฟลเดอร์นั้นมาต่อคิวให้ด้วย จึงกดถัดไปได้เลย</p>
 <h2>คุมการเล่น</h2><div data-demo="film"></div>
 <ul data-p="windows mac"><li>คลิกที่ภาพเพื่อหยุดหรือเล่นต่อ ดับเบิลคลิกเพื่อเต็มจอ</li><li>เลื่อนล้อเมาส์บนภาพเพื่อปรับเสียง</li><li>เวลาเต็มจอ ปุ่มจะหายไปเองใน 3 วินาที ขยับเมาส์เพื่อเรียกกลับ</li></ul>
@@ -87,7 +85,7 @@ th: { t: "เปิดเพลงและวิดีโอ", s: "จากไ
 <h2>เสียงเบาไป</h2><p>แถบเสียงเลื่อนได้ถึง 200% เกิน 100% แล้วเสียงอาจแตกในบางไฟล์ ถ้าได้ยินว่าแตกให้ลดลงมา</p>
 <h2>เล่นต่อจากที่ค้างไว้</h2><p>ไฟล์ที่ยาวตั้งแต่ 8 นาทีขึ้นไป แอพจะจำไว้ว่าดูถึงไหน เปิดใหม่ก็เล่นต่อจากตรงนั้น ปิดได้ใน {{การตั้งค่า}} ที่ {{เล่นต่อจากที่ค้างไว้}}</p>` },
 en: { t: "Open music and videos", s: "From the first file to full control", b: `
-<h2>Open a file</h2><ul><li data-p="windows mac">Drop files or a whole folder on the window.</li><li data-p="windows mac">Or press {{Open files}} ([[Ctrl+O]]) or {{Open folder}} ([[Ctrl+Shift+O]]).</li><li data-p="android">Tap {{Open files}} and choose.</li><li data-p="android">Or tap a file in another app, such as your file manager, and open it with IngUn Media.</li><li>What you played lately waits under {{Recently played}} on the first screen.</li></ul>
+<h2>Open a file</h2><ul><li data-p="windows mac">Drop files or a whole folder on the window.</li><li data-p="windows mac">Or press {{Open files}} ([[Ctrl+O]]) or {{Open folder}} ([[Ctrl+Shift+O]]).</li><li data-p="android">Tap {{Open files}} and choose.</li><li data-p="android">While something plays, tap ⋯ and choose {{Open files}} or {{Open link}}.</li><li data-p="android">Or tap a file in another app, such as your file manager, and open it with IngUn Media.</li><li>What you played lately waits under {{Recently played}} on the first screen.</li></ul>
 <p data-p="windows mac">Open one file, and the others of the same kind in that folder join the queue. Next works right away.</p>
 <h2>Control it</h2><div data-demo="film"></div>
 <ul data-p="windows mac"><li>Click the picture to pause or go on. Double-click for full screen.</li><li>Scroll over the picture to change the volume.</li><li>In full screen the buttons hide after 3 seconds. Move the mouse to bring them back.</li></ul>
@@ -98,12 +96,12 @@ en: { t: "Open music and videos", s: "From the first file to full control", b: `
 { id: "screen", g: "start", mood: "look",
 th: { t: "ทัวร์หน้าจอ", s: "รู้จักปุ่มสำคัญในหนึ่งนาที", b: `
 <h2>อะไรอยู่ตรงไหน</h2><div data-demo="tour"></div>
-<h2 data-p="windows mac">อยากได้พื้นที่เพิ่ม</h2><p data-p="windows mac">กดปุ่มข้างชื่อแอพเพื่อ {{ซ่อนแถบข้าง}} และกดปุ่ม {{คิว}} มุมขวาล่างเพื่อซ่อนคิว ถ้าหน้าต่างแคบ คิวจะซ่อนเอง ขยายหน้าต่างแล้วจะกลับมา</p>
+<h2 data-p="windows mac">อยากได้พื้นที่เพิ่ม</h2><p data-p="windows mac">กดปุ่มข้างชื่อแอพเพื่อ {{ซ่อนแถบข้าง}} และกดปุ่ม {{คิว}} มุมขวาล่างเพื่อซ่อนคิว ถ้าหน้าต่างแคบ คิวจะซ่อนเอง กดปุ่ม {{คิว}} เมื่ออยากดู</p>
 <h2 data-p="android">ฟังไป เปิดหน้าอื่นไป</h2><p data-p="android">ตอนอยู่หน้าคลังสื่อหรืออีควอไลเซอร์ แถบเล็กด้านล่างจะบอกว่าเล่นอะไรอยู่ แตะที่แถบเพื่อกลับไปหน้าเล่น</p>
 <h2>เมนูของไฟล์</h2><p>กด ⋮ ท้ายชื่อไฟล์<span data-p="windows mac"> หรือคลิกขวาที่ไฟล์</span><span data-p="android"> หรือแตะค้างที่ไฟล์</span> เพื่อเพิ่มลงคิวหรือเพลย์ลิสต์</p>` },
 en: { t: "Tour of the screen", s: "The buttons that matter, in a minute", b: `
 <h2>What is where</h2><div data-demo="tour"></div>
-<h2 data-p="windows mac">Need more room?</h2><p data-p="windows mac">Press the button beside the app’s name to {{Hide sidebar}}, and {{Queue}} at the bottom right to hide the queue. In a narrow window the queue hides by itself. Make the window wider to get it back.</p>
+<h2 data-p="windows mac">Need more room?</h2><p data-p="windows mac">Press the button beside the app’s name to {{Hide sidebar}}, and {{Queue}} at the bottom right to hide the queue. In a narrow window the queue hides by itself. Press {{Queue}} when you want to see it.</p>
 <h2 data-p="android">Listen while you look around</h2><p data-p="android">In the library or the equalizer, a small bar at the bottom shows what is playing. Tap it to return to the player.</p>
 <h2>The menu on every file</h2><p>Press ⋮ beside a file<span data-p="windows mac"> or right-click it</span><span data-p="android"> or press and hold it</span> to add it to the queue or a playlist.</p>` } },
 
@@ -146,14 +144,14 @@ th: { t: "คิวและเพลย์ลิสต์", s: "จัดว่
 <h2>เล่นถัดไป หรือต่อท้าย</h2><p>คิวคือรายการที่กำลังเล่นอยู่ตอนนี้ กด ⋮ ท้ายชื่อไฟล์ในคลังสื่อแล้วเลือกได้สองแบบ</p><div data-demo="queue"></div>
 <h2>จัดลำดับในคิว</h2><p><span data-p="android">แตะปุ่ม {{คิว}} มุมขวาล่างของหน้าเล่น </span>ลากจุดท้ายชื่อเพื่อเรียงใหม่ กด × เพื่อนำออก และกด {{ล้างคิว}} เพื่อเริ่มใหม่ ไฟล์จริงไม่หายไปไหน</p>
 <h2>สุ่มและเล่นซ้ำ</h2><p>กด {{สุ่มเล่น}} เพื่อสลับลำดับ ปุ่มเล่นซ้ำกดวนได้สามแบบ: ไม่เล่นซ้ำ เล่นซ้ำทั้งคิว และเล่นซ้ำรายการเดียว</p>
-<h2>เก็บเป็นเพลย์ลิสต์</h2><ul><li>กดปุ่ม {{บันทึกเป็นเพลย์ลิสต์}} ด้านบนของคิว เพื่อเก็บทั้งคิว</li><li>หรือกด ⋮ ท้ายชื่อไฟล์ แล้วเลือก {{เพิ่มลงเพลย์ลิสต์}}</li><li data-p="windows mac">เพลย์ลิสต์ทั้งหมดอยู่ในแถบข้าง กด + เพื่อสร้างใหม่</li><li data-p="android">เพลย์ลิสต์อยู่ในแถบข้าง ซึ่งขึ้นมาเมื่อจอกว้างพอ เช่น บนแท็บเล็ต หรือเมื่อหมุนมือถือเป็นแนวนอนในหน้าคลังสื่อ</li></ul>
+<h2>เก็บเป็นเพลย์ลิสต์</h2><ul><li>กดปุ่ม {{บันทึกเป็นเพลย์ลิสต์}} ด้านบนของคิว เพื่อเก็บทั้งคิว</li><li>หรือกด ⋮ ท้ายชื่อไฟล์ แล้วเลือก {{เพิ่มลงเพลย์ลิสต์}}</li><li data-p="windows mac">เพลย์ลิสต์ทั้งหมดอยู่ในแถบข้าง กด + เพื่อสร้างใหม่</li><li data-p="android">ดูเพลย์ลิสต์ทั้งหมดได้จากปุ่ม {{เพลย์ลิสต์}} ในหน้าคลังสื่อ ที่นั่นมี {{สร้างเพลย์ลิสต์}} ด้วย บนจอกว้างจะอยู่ในแถบข้าง</li></ul>
 <h2>ย้ายเพลย์ลิสต์ไปเครื่องอื่น</h2><p>เปิดเพลย์ลิสต์แล้วกด {{ส่งออกเป็น M3U8}} ไฟล์นี้เก็บแค่รายชื่อ ต้องมีตัวเพลงที่อีกเครื่องด้วย แอพเปิดไฟล์ M3U, M3U8 และ PLS จากโปรแกรมอื่นได้</p>
 <div class="tip"><b>เผลอลบเพลย์ลิสต์</b>กด {{เลิกทำ}} ที่แถบด้านล่างก่อนที่แถบจะหายไป เพลย์ลิสต์จะกลับมาเหมือนเดิม</div>` },
 en: { t: "Queue and playlists", s: "Decide what comes next, and keep it for later", b: `
 <h2>Next, or last in line</h2><p>The queue is what is playing now. Press ⋮ beside a file in the library, and you have two choices.</p><div data-demo="queue"></div>
 <h2>Arrange the queue</h2><p><span data-p="android">Tap {{Queue}} at the bottom right of the player. </span>Drag the dots beside a name to reorder, press × to take it out, or {{Clear queue}} to start afresh. The files themselves stay.</p>
 <h2>Shuffle and repeat</h2><p>{{Shuffle}} mixes the order. The repeat button goes round three settings: off, the whole queue, and just this one.</p>
-<h2>Keep it as a playlist</h2><ul><li>Press {{Save as playlist}} above the queue to keep all of it.</li><li>Or press ⋮ beside a file and choose {{Add to playlist}}.</li><li data-p="windows mac">Your playlists are in the sidebar. Press + to make a new one.</li><li data-p="android">Playlists are in the sidebar, which appears when the screen is wide enough: on a tablet, or on a phone held sideways in the library.</li></ul>
+<h2>Keep it as a playlist</h2><ul><li>Press {{Save as playlist}} above the queue to keep all of it.</li><li>Or press ⋮ beside a file and choose {{Add to playlist}}.</li><li data-p="windows mac">Your playlists are in the sidebar. Press + to make a new one.</li><li data-p="android">The {{Playlists}} button in the library has all of them, and {{New playlist}}. On a wide screen they are in the sidebar.</li></ul>
 <h2>Take a playlist to another device</h2><p>Open it and press {{Export as M3U8}}. The file holds only the list, so the songs must be on the other device too. The app opens M3U, M3U8 and PLS lists from other programs.</p>
 <div class="tip"><b>Deleted one by mistake?</b>Press {{Undo}} on the bar at the bottom before it goes away, and the playlist comes back.</div>` } },
 
@@ -177,7 +175,7 @@ th: { t: "ฟังขณะทำอย่างอื่น", s: "คุมเ
 <h2 data-p="android">ฟังเสียงจากวิดีโอโดยปิดจอ</h2><p data-p="android">ปกติวิดีโอจะหยุดเมื่อออกจากแอพ ถ้าอยากฟังต่อ เปิด {{การตั้งค่า}} แล้วเปิด {{เล่นเสียงวิดีโอต่อเมื่ออยู่เบื้องหลัง}}</p>
 <h2 data-p="android">ดูหนังในหน้าต่างเล็ก</h2><p data-p="android">แตะ ⋯ แล้วเลือก {{หน้าต่างเล็กเหนือแอปอื่น}} หนังจะลอยอยู่มุมจอระหว่างที่คุณใช้แอพอื่น ใช้ได้กับเครื่องที่รองรับ</p>
 <h2>ตั้งเวลาปิดก่อนนอน</h2><p>กด ⋯ แล้วเลือก {{ตั้งเวลาปิด}} มี 15, 30, 45, 60 และ 90 นาที ครบเวลาแล้วแอพจะหยุดเล่นให้ ตั้งพลาดก็เลือก {{ปิด}} ในเมนูเดียวกัน</p>
-<h2>ฟังวิทยุหรือสตรีมจากลิงก์</h2><ol class="steps"><li>คัดลอกลิงก์ของสตรีมหรือไฟล์</li><li>กด {{เปิดลิงก์}}<span data-p="windows mac"> ([[Ctrl+U]])</span> ลิงก์ที่คัดลอกไว้จะเติมให้เอง</li><li>กด {{เล่น}}</li></ol><p>ต้องเป็นลิงก์ตรงของไฟล์หรือสตรีม เช่น ที่ลงท้ายด้วย .mp3 หรือ .m3u8 ลิงก์ของหน้าเว็บวิดีโออย่าง YouTube เปิดไม่ได้</p>` },
+<h2>ฟังวิทยุหรือสตรีมจากลิงก์</h2><ol class="steps"><li>คัดลอกลิงก์ของสตรีมหรือไฟล์</li><li>กด {{เปิดลิงก์}}<span data-p="windows mac"> ([[Ctrl+U]])</span><span data-p="android"> ในหน้าแรก หรือในเมนู ⋯ ถ้ากำลังเล่นอยู่</span> ลิงก์ที่คัดลอกไว้จะเติมให้เอง</li><li>กด {{เล่น}}</li></ol><p>ต้องเป็นลิงก์ตรงของไฟล์หรือสตรีม เช่น ที่ลงท้ายด้วย .mp3 หรือ .m3u8 ลิงก์ของหน้าเว็บวิดีโออย่าง YouTube เปิดไม่ได้</p>` },
 en: { t: "While you do other things", s: "Control the music without coming back to the app", b: `
 <h2 data-p="windows mac">From the keyboard</h2><p data-p="windows mac">The play, pause and skip keys on your keyboard or headset work even when the window is minimized.</p>
 <h2 data-p="windows mac">A film in the corner while you work</h2><p data-p="windows mac">Press [[T]], or press ⋯ and choose {{Keep window on top}}. Then make the window small and drag it to a corner. Press [[T]] again to stop.</p>
@@ -185,7 +183,7 @@ en: { t: "While you do other things", s: "Control the music without coming back 
 <h2 data-p="android">The sound of a video, screen off</h2><p data-p="android">Videos normally pause when you leave the app. To keep listening, switch on {{Keep the sound of videos in the background}} in {{Settings}}.</p>
 <h2 data-p="android">A film in a small window</h2><p data-p="android">Tap ⋯ and choose {{Small window over other apps}}. The film floats in a corner while you use other apps, on devices that support it.</p>
 <h2>Fall asleep to music</h2><p>Press ⋯ and choose {{Sleep timer}}: 15, 30, 45, 60 or 90 minutes. Then the app pauses by itself. Changed your mind? Choose {{Off}} in the same menu.</p>
-<h2>Radio and streams from a link</h2><ol class="steps"><li>Copy the link of the stream or file.</li><li>Press {{Open link}}<span data-p="windows mac"> ([[Ctrl+U]])</span>. The link you copied is filled in.</li><li>Press {{Play}}.</li></ol><p>It must lead straight to a file or stream, such as one ending in .mp3 or .m3u8. Links to video web pages like YouTube do not open.</p>` } },
+<h2>Radio and streams from a link</h2><ol class="steps"><li>Copy the link of the stream or file.</li><li>Press {{Open link}}<span data-p="windows mac"> ([[Ctrl+U]])</span><span data-p="android"> on the first screen, or in the ⋯ menu while something plays</span>. The link you copied is filled in.</li><li>Press {{Play}}.</li></ol><p>It must lead straight to a file or stream, such as one ending in .mp3 or .m3u8. Links to video web pages like YouTube do not open.</p>` } },
 
 { id: "equalizer", g: "sound", mood: "wink",
 th: { t: "อีควอไลเซอร์", s: "เริ่มจากพรีเซ็ต แล้วค่อยปั้นให้เป็นของคุณ", b: `
@@ -225,13 +223,13 @@ th: { t: "การตั้งค่า", s: "ธีม ภาษา และ�
 <h2>ธีมและภาษา</h2><p>เลือกธีม {{สว่าง}} {{มืด}} หรือ {{ตามระบบ}} แอพมี 12 ภาษา ปกติจะใช้ภาษาเดียวกับเครื่องให้เอง</p>
 <h2>ให้ไฟล์เปิดด้วย IngUn Media</h2><p>ใต้หัวข้อ {{โปรแกรมเล่นหลัก}} กด {{ตั้งเป็นโปรแกรมหลัก}} แยกได้ว่าเพลงหรือวิดีโอ</p><p data-p="windows">Windows จะเปิดหน้าการตั้งค่าขึ้นมา ให้คุณยืนยันเลือก IngUn Media สำหรับไฟล์แต่ละชนิด</p><p data-p="mac">จากนั้นดับเบิลคลิกไฟล์ใน Finder ก็จะเปิดด้วย IngUn Media</p><p data-p="android">Android จะแสดงรายชื่อแอพ ให้เลือก IngUn Media แล้วแตะ {{เสมอ}} ถ้ามีแอพอื่นตั้งไว้ก่อน แอพจะบอกวิธีล้างค่านั้นให้</p>
 <h2>ภาพผิดปกติ</h2><p>ถ้าวิดีโอสีเพี้ยนหรือกระตุก ลองปิด {{ใช้การ์ดจอช่วยเล่นวิดีโอ}} แล้วปิดและเปิดแอพใหม่</p>
-<h2>ข้อมูลของคุณ</h2><p>แอพไม่ส่งข้อมูลการใช้งานออกไปไหน ประวัติการเล่นเก็บไว้ในเครื่องเท่านั้น กด {{ล้างประวัติ}} เพื่อลบรายการล่าสุดและตำแหน่งที่ดูค้างไว้ทั้งหมด</p>` },
+<h2>ข้อมูลของคุณ</h2><p>แอพไม่ส่งข้อมูลการใช้งานออกไปไหน มีเพียงการถาม GitHub ว่ามีรุ่นใหม่หรือไม่ ปิดได้ที่ {{ตรวจหาเวอร์ชันใหม่อัตโนมัติ}} ส่วนประวัติการเล่นเก็บไว้ในเครื่องเท่านั้น กด {{ล้างประวัติ}} เพื่อลบรายการล่าสุดและตำแหน่งที่ดูค้างไว้ทั้งหมด</p>` },
 en: { t: "Settings", s: "Theme, language and default player", b: `
 <p><span data-p="windows mac">Press {{Settings}} at the bottom of the sidebar, or [[Ctrl+,]].</span><span data-p="android">Tap {{Settings}} at the bottom right.</span></p>
 <h2>Theme and language</h2><p>Choose {{Light}}, {{Dark}} or {{System}}. The app has 12 languages and normally follows your device.</p>
 <h2>Open files with IngUn Media</h2><p>Under {{Default player}}, press {{Set as default}}, for music and videos separately.</p><p data-p="windows">Windows opens its settings, where you confirm IngUn Media for each type of file.</p><p data-p="mac">After that, a double-click in Finder opens the file in IngUn Media.</p><p data-p="android">Android shows a list of apps. Choose IngUn Media, then {{Always}}. If another app is set already, IngUn Media tells you how to clear that.</p>
 <h2>When videos look wrong</h2><p>If the colours are off or the picture stutters, switch off {{Use the graphics card for video}}, then close and open the app.</p>
-<h2>Your data</h2><p>The app sends nothing about how you use it. Your history stays on the device. {{Clear history}} removes the recent list and every remembered place.</p>` } },
+<h2>Your data</h2><p>The app sends nothing about how you use it. It only asks GitHub whether there is a new version; switch that off with {{Look for new versions automatically}}. Your history stays on the device. {{Clear history}} removes the recent list and every remembered place.</p>` } },
 
 { id: "shortcuts", g: "help", mood: "wink",
 th: { t: "ปุ่มลัด", s: "จำแค่สามปุ่มแรกก็คล่องแล้ว", b: `

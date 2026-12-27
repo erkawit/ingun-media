@@ -1,6 +1,6 @@
 {
 const $ = id => document.getElementById(id), root = document.documentElement, R = window.RELEASE;
-if (!R.published) for (const p of [R.windows, R.mac, R.android]) p.url = "";
+if (!R.published) for (const p of [R.windows, R.mac, R.android]) p.url = p.portable = p.pkg = "";
 const EN = {
   skip:"Skip to content", n0:"Tour", n1:"Try the EQ", n2:"File types", n3:"Download", n4:"Guide",
   h1:"Music and video, in one app",
@@ -9,14 +9,16 @@ const EN = {
   m1:"See what IngUn Media can do",
   e1:"Shape the sound right here", e2:"Press play, then move each band up or down and listen to the difference. Use the sample track or choose a song of your own. Your file plays only in this browser and is not sent anywhere.",
   e3:"Choose my song", e4:"This demo runs on the web page with 10 bands. In the app, choose 10 bands, 31 bands, or place up to 20 points of your own, with ±15 dB of range and 22 presets.",
-  f0:"For everyday files and the old ones you kept", f0b:"File types we have played on a Linux test machine, using the same player engine versions as the app. We are repeating the tests on Windows, Mac and Android.", f4:"Video", f5:"Audio",
+  f0:"For everyday files and the old ones you kept", f0b:"File types we have played on a Linux test machine, using the same player engine versions as the app. Installing and playing files passed our tests on Windows, Mac and an emulated Android phone.", f4:"Video", f5:"Audio",
   l1:"Easy on the eyes, day and night", l2:"Dark and light themes, with menus in 12 languages including Thai. Try the text size on this sample track list.", l3:"Text size", l4:"Bold",
   v0:"Everything for playing media, in an easy app", v0b:"IngUn Media is the fourth IngUn app, after IngUn Explorer, IngUn Browser and IngUn Compress.",
   v1:"Pick up where you stopped", v1b:"A library, playlists and a queue, a sleep timer, and streaming links that open right in the app.",
   v2:"Fine control over playback", v2b:"Change the speed, repeat just an A-B section, save a picture from a video, and use subtitles in SRT, ASS, VTT and more.",
   v3:"At home on your device", v3b:"On a computer, use the keyboard’s media keys and drag files in. On Android, keep playing with the screen off, control it from the lock screen, and shrink it to a floating window.",
-  v4:"No usage data collected", v4b:"The app does not record or send what you open or listen to.",
+  v4:"No usage data collected", v4b:"The app does not record or send what you open or listen to. It only asks GitHub whether there is a new version, which you can switch off in Settings.",
   f1:"What this version does", f2:"Feature", d1:"Download IngUn Media", d2:"The installers for all three systems are being built and tested. Download links will appear here when the first version is ready.", v7:"SHA-256 values for this version",
+  d3:"On version 1.0.0? Download from this page and install over it one last time. From 1.0.1 on, the app tells you about new versions and updates itself.",
+  w1:"Download the file and open it", w2:"If a blue warning appears, see how to open it the first time", w3:"Portable version, no installation (.zip)", k0:"Installer package (.pkg)", k1:"Open the .dmg file, then double-click the IngUn icon", k2:"If your Mac blocks it, see how to open it the first time", a1:"Download the APK and tap to open it", a2:"If asked, allow your browser to install apps. You can turn this off again afterwards", o0:"If your computer warns you the first time", o1:"The warning appears because the installer does not have a publisher certificate from Microsoft or Apple yet. It does not mean a virus was found. Only open files you downloaded from this page.", o2:"Open the downloaded file once. When your Mac says it cannot be opened, press Done", o3:"Press the button below to open Privacy & Security. If your browser asks, allow it", o4:"Under Security, press Open Anyway. Scroll down if you do not see it. That button stays for about an hour after you try to open the file", o5:"Enter your Mac password, then open the app", o6:"Open Privacy & Security", o7:"This button works when you view this page on a Mac", o8:"If the button does nothing, open the Apple menu, choose System Settings, then Privacy & Security. On macOS 12, choose System Preferences, Security & Privacy, then General.", o9:"Open the installer. If a blue window says Windows protected your PC, press More info", o10:"Check that the file name is IngUn-Media-Setup.exe, then press Run anyway", o11:"Follow the installer to the end", o12:"The windows shown are drawings. The real text can differ by system version and language.",
   dn:"One coffee buys this project a little more time...", db:"Donate with Buy Me a Coffee", man:"User guide", src:"Source code on GitHub", top:"Back to top"
 };
 const nodes = [...document.querySelectorAll("[data-i]")], TH = {};
@@ -99,7 +101,10 @@ const render = () => {
   const get = [["windows", "dw", "mw", "Windows"], ["mac", "dm", "mm", "Mac"], ["android", "da", "ma", "Android"]], ready = get.filter(g => R[g[0]].url);
   if (ready.length) ready.forEach(g => button("herodl", g[0], L("ดาวน์โหลดสำหรับ ", "Download for ") + g[3])); else button("herodl", "windows");
   get.forEach(([k, box, meta, name]) => { button(box, k, L("ดาวน์โหลดสำหรับ ", "Download for ") + name); $(meta).textContent = [R.published && L("รุ่น ", "Version ") + R.version, R[k].size, R[k].requires].filter(Boolean).join(", ") });
-  $("soon").hidden = R.published;
+  $("soon").hidden = R.published; $("now").hidden = $("first-open").hidden = !R.published;
+  [["zip", R.windows.portable], ["pkg", R.mac.pkg]].forEach(([id, url]) => { $(id).hidden = !url; if (url) $(id).firstElementChild.href = url });
+  const onMac = /Mac/.test(navigator.platform) && !navigator.maxTouchPoints; // this link opens the Mac's own settings
+  $("macnote").hidden = onMac; if (!onMac) { $("macset").removeAttribute("href"); $("macset").setAttribute("aria-disabled", "true") }
   if (R.published && R.sums) { $("sums").href = R.sums; $("sums").hidden = false }
   $("features").hidden = !R.features.length;
   $("feat").replaceChildren(...R.features.map(([th, en, w, m, a]) => {

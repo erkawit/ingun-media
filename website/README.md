@@ -2,14 +2,14 @@
 
 Static site, no build step. Vercel serves this folder. Same structure as the IngUn Explorer website.
 
-- `release.js`: version, download URLs, sizes and the per-platform feature table. While `published` is `false`, the site says the files are being prepared and shows no links.
+- `release.js`: version, download URLs, sizes and the per-platform feature table. `published: false` hides the links and says the files are being prepared.
 - `index.html`: Thai text. English text is in `EN` in `app.js`, matched by `data-i`.
 - `app.js`: language, theme, and the tour. Pictures are app screenshots in `img/app/`: 1280×800 from a computer, and `phone-*` from Android.
 - `eq.js`: the equalizer visitors can try. It runs in the browser and is separate from the app's equalizer. The sample track is generated in code.
 - `style.css`: colours are the app's tokens; the layout follows the IngUn Explorer site.
-- `manual.html`, `manual.css`, `manual.js`, `manual-text.js`: the user guide at `/manual`. All words, in both languages, are in `manual-text.js`; button names there must match `lib/texts.dart`. Parts marked `data-soon` hide once `release.js` says `published`. Pictures: `img/app/` and `img/manual/`.
+- `manual.html`, `manual.css`, `manual.js`, `manual-text.js`: the user guide at `/manual`. All words, in both languages, are in `manual-text.js`; button names there must match `lib/texts.dart`. Pictures: `img/app/` and `img/manual/`.
 
-Before launch: fill in `release.js`, and review the texts about preparing and testing (`f0b`, `d2`).
+For a new release: change the version, links and sizes in `release.js` once the files are up. The addresses name the version. The company site needs no change.
 
 Font: Anuphan, SIL Open Font License (`fonts/OFL.txt`). The MacBook Air and iMac frames are adapted from modern-devices.css (`licenses/modern-devices.txt`).
 
